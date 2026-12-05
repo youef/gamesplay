@@ -12,7 +12,7 @@ const TS = 32, GY = 480;
 export class GameScene extends Phaser.Scene {
   private li = 0; private def!: LevelDef; private player!: Azz; private inp!: InputSystem;
   private coins = 0; private stars = 0; private enemies: Enemy[] = []; private breakables!: Phaser.Physics.Arcade.StaticGroup; private treasures!: Phaser.Physics.Arcade.StaticGroup; private treasureChests: Phaser.GameObjects.Image[] = []; private pet!: Phaser.GameObjects.Image; private petSignal!: Phaser.GameObjects.Text; private signs: { x: number; y: number; t: string }[] = [];
-  private respawn = { x: 64, y: 440 }; private done = false; private fireTrailAt = 0; private hills!: Phaser.GameObjects.TileSprite; private clouds: Phaser.GameObjects.Image[] = [];
+  private respawn = { x: 64, y: 440 }; private done = false; private fireTrailAt = 0; private hills!: Phaser.GameObjects.TileSprite; private farMountains!: Phaser.GameObjects.TileSprite; private forestLayer!: Phaser.GameObjects.TileSprite; private clouds: Phaser.GameObjects.Image[] = [];
   private bubble?: Phaser.GameObjects.Container; private onPauseReq = () => this.doPause(); private onHidden = () => { SaveSystem.save(); this.doPause(); };
   constructor() { super('Game'); }
   init(d: { level: number }) { this.li = d?.level ?? 0; this.coins = 0; this.stars = 0; this.enemies = []; this.signs = []; this.treasureChests = []; this.done = false; this.clouds = []; this.pendingCoins = []; }
@@ -43,7 +43,7 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: goal, alpha: 0.8, duration: 600, yoyo: true, repeat: -1 });
     this.spawnItems();
     // enemies
-    const eg = this.physics.add.group(); def.enemies.forEach(([x, y, r]) => { const e = new Enemy(this, x * TS + 16, y, r); this.enemies.push(e); eg.add(e); });
+    const eg = this.physics.add.group(); def.enemies.forEach(([x, y, r], i) => { const e = new Enemy(this, x * TS + 16, y, r, i === def.enemies.length - 1); this.enemies.push(e); eg.add(e); });
     // player
     this.player = new Azz(this, 2 * TS, GY - 40); this.respawn = { x: 2 * TS, y: GY - 40 };
     this.pet = this.add.image(this.player.x - 38, this.player.y - 3, 'pet').setOrigin(0.5, 1).setScale(1.1).setDepth(9);
@@ -93,7 +93,7 @@ export class GameScene extends Phaser.Scene {
   }
   private touchEnemy(e: Enemy) {
     if (e.dead) return;
-    if (this.player.isFireDashing) { e.dead = true; (e.body as Phaser.Physics.Arcade.Body).enable = false; this.burst(e.x, e.y, 0xff6d00, 18); Sfx.stomp(); this.tweens.add({ targets: e, scale: 0, alpha: 0, duration: 180, onComplete: () => e.destroy() }); return; }
+    if (this.player.isFireDashing) { const killed = e.hit(); this.burst(e.x, e.y, e.boss ? 0xb58cff : 0xff6d00, e.boss ? 24 : 18); Sfx.stomp(); if (killed) this.tweens.add({ targets: e, scale: 0, alpha: 0, duration: 220, onComplete: () => e.destroy() }); return; }
     const pb = this.player.body as Phaser.Physics.Arcade.Body;
     if (pb.velocity.y > 40 && pb.bottom < (e.body as Phaser.Physics.Arcade.Body).center.y + 8) {
       e.dead = true; (e.body as Phaser.Physics.Arcade.Body).enable = false; this.player.bounce(); Sfx.stomp(); this.burst(e.x, e.y - 10, 0x66bb6a, 10);
@@ -115,7 +115,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
   private burst(x: number, y: number, tint: number, n: number) {
-    const p = this.add.particles(x, y, 'spark', { speed: { min: 50, max: 190 }, lifespan: 450, scale: { start: 1, end: 0 }, tint, quantity: n, emitting: false, gravityY: 300 }).setDepth(20); p.explode(n); this.time.delayedCall(600, () => p.destroy());
+    const p = this.add.particles(x, y, 'spark', { speed: { min: 50, max: 190 }, lifespan: 450, scale: { start: 1.25, end: 0 }, tint, quantity: n, emitting: false, gravityY: 300 }).setDepth(20); p.explode(n); this.time.delayedCall(600, () => p.destroy());\n    if (n >= 16) { const ring = this.add.circle(x, y, 13, tint, 0.08).setStrokeStyle(3, tint, 0.9).setDepth(19); this.tweens.add({ targets: ring, scale: 2.8, alpha: 0, duration: 260, onComplete: () => ring.destroy() }); }
   }
   private say(x: number, y: number, t: string, ms = 2600) {
     this.bubble?.destroy(); const tx = txt(this, 0, 0, t, 20, '#2b1d0e', '#fff3d6'); const w = tx.width + 28, h = tx.height + 20;
@@ -146,7 +146,7 @@ export class GameScene extends Phaser.Scene {
     if (enemyNearby) this.petSignal.setText('!').setColor('#ff4b4b').setVisible(true);
     else if (treasureNearby) this.petSignal.setText('★').setColor('#ffe45c').setVisible(true);
     else this.petSignal.setVisible(false);
-    const sx = this.cameras.main.scrollX; this.hills.tilePositionX = sx * 0.25; this.clouds.forEach((cl, i) => { cl.x = ((i * 200 - sx * (0.15 + (i % 3) * 0.05) - this.time.now * 0.01) % 1160 + 1160) % 1160 - 100; });
+    const sx = this.cameras.main.scrollX; this.farMountains.tilePositionX = sx * 0.10; this.hills.tilePositionX = sx * 0.25; this.forestLayer.tilePositionX = sx * 0.42; this.clouds.forEach((cl, i) => { cl.x = ((i * 200 - sx * (0.12 + (i % 3) * 0.045) - this.time.now * 0.012) % 1160 + 1160) % 1160 - 100; });
     if (!this.done && this.player.y > 640) { this.player.hp = Math.max(0, this.player.hp - 1); this.emitHud(); Sfx.hurt(); if (this.player.hp <= 0) this.lose(); else { this.player.setPosition(this.respawn.x, this.respawn.y); this.player.setVelocity(0, 0); this.player.invul = 1.5; } }
   }
 }
