@@ -14,7 +14,7 @@ export class HUD {
     s.tweens.add({ targets: coinGlow, alpha: 0.24, scale: 1.18, duration: 900, yoyo: true, repeat: -1 });
     const coinIcon = s.add.image(150, 33, 'coin').setScale(2.25).setDepth(901);
     s.tweens.add({ targets: coinIcon, angle: 7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    this.coins = txt(s, 200, 34, '0', 25, '#ffe08a').setDepth(901).setShadow(1, 2, '#3b2500', 0.8, 2, 1, 1);
+    this.coins = txt(s, 200, 34, '0', 25, '#ffe08a').setDepth(901).setShadow(1, 2, '#3b2500', 0.8, 2, 1);
     s.add.image(262, 33, 'star').setScale(1.6).setDepth(901);
     this.stars = txt(s, 308, 34, '0', 24, '#fff176').setDepth(901);
     txt(s, 385, 34, levelLabel, 18).setDepth(901);
