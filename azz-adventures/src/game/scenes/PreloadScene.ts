@@ -71,14 +71,33 @@ export class PreloadScene extends Phaser.Scene {
         g.fillStyle(0xb5dfb6, 0.22).fillTriangle(x + w / 2, 190 - h, x + w / 2 + 5, 190 - h + 22, x + w / 2 - 4, 190 - h + 22);
       }
     });
-    T('soft-cloud', 150, 64, () => {
-      g.fillStyle(0xffffff, 0.5).fillEllipse(75, 40, 132, 34);
-      g.fillStyle(0xffffff, 0.72).fillEllipse(54, 31, 62, 42);
-      g.fillStyle(0xffffff, 0.82).fillEllipse(88, 24, 70, 48);
-      g.fillStyle(0xe8f5ff, 0.75).fillEllipse(112, 37, 54, 30);
-      g.fillStyle(0xffffff, 0.45).fillEllipse(76, 48, 108, 12);
+    T('soft-cloud', 190, 88, () => {
+      // Feathered underside, broad body and bright upper lobes for a soft anime-sky look.
+      g.fillStyle(0x9fb8d2, 0.12).fillEllipse(96, 64, 164, 30);
+      g.fillStyle(0xffffff, 0.52).fillEllipse(91, 48, 176, 47);
+      g.fillStyle(0xf4f9ff, 0.82).fillEllipse(48, 45, 72, 48);
+      g.fillStyle(0xffffff, 0.94).fillEllipse(82, 34, 78, 62);
+      g.fillStyle(0xffffff, 0.98).fillEllipse(124, 37, 82, 58);
+      g.fillStyle(0xf7fbff, 0.9).fillEllipse(157, 49, 58, 39);
+      g.fillStyle(0xffffff, 0.66).fillEllipse(94, 25, 76, 23);
+      g.fillStyle(0xdcecff, 0.18).fillEllipse(113, 66, 112, 13);
     });
-    T('tree', 72, 120, () => { g.fillStyle(0x68432e, 1).fillRoundedRect(29, 68, 15, 50, 5); g.fillStyle(0x9b6842, 1).fillRoundedRect(32, 70, 5, 42, 2); g.fillStyle(0x2f7454, 1).fillEllipse(36, 49, 62, 66); g.fillStyle(0x438e62, 1).fillEllipse(25, 45, 37, 47); g.fillStyle(0x58a978, 1).fillEllipse(47, 38, 38, 48); g.fillStyle(0x83c88c, 0.9).fillEllipse(26, 29, 22, 17); g.fillStyle(0xc3e8a0, 0.85).fillEllipse(45, 23, 13, 9); g.lineStyle(2, 0x245d46, 0.9).strokeEllipse(36, 49, 62, 66); });
+    T('tree', 88, 136, () => {
+      // A layered canopy with a tapered trunk, warm bark and separate leaf clusters.
+      g.fillStyle(0x513c2b, 0.2).fillEllipse(44, 132, 54, 8);
+      g.fillStyle(0x68432e, 1).fillRoundedRect(36, 82, 17, 52, 5);
+      g.fillStyle(0xa8794b, 0.95).fillRoundedRect(39, 86, 5, 42, 2);
+      g.fillStyle(0x4a8a60, 1).fillEllipse(44, 59, 76, 79);
+      g.fillStyle(0x2f7454, 1).fillEllipse(27, 65, 43, 55);
+      g.fillStyle(0x397f59, 1).fillEllipse(61, 62, 44, 59);
+      g.fillStyle(0x58a978, 1).fillEllipse(43, 43, 49, 57);
+      g.fillStyle(0x70b982, 1).fillEllipse(22, 48, 31, 37);
+      g.fillStyle(0x80c88d, 1).fillEllipse(64, 42, 31, 39);
+      g.fillStyle(0xa5d99b, 0.9).fillEllipse(30, 28, 25, 18);
+      g.fillStyle(0xc3e8a0, 0.82).fillEllipse(56, 24, 20, 14);
+      g.fillStyle(0xd7edaa, 0.7).fillEllipse(70, 55, 12, 9);
+      g.lineStyle(2, 0x245d46, 0.78).strokeEllipse(44, 59, 76, 79);
+    });
     T('bush', 72, 42, () => { g.fillStyle(0x28664b, 1).fillEllipse(36, 29, 68, 24); g.fillStyle(0x3c9362, 1).fillEllipse(24, 23, 34, 27); g.fillStyle(0x58aa70, 1).fillEllipse(45, 20, 38, 28); g.fillStyle(0x9edb91, 0.85).fillEllipse(27, 14, 14, 8); g.fillStyle(0xd1efa2, 0.8).fillCircle(49, 12, 4); });
     T('flower', 24, 32, () => { g.fillStyle(0x39824c, 1).fillRect(11, 13, 3, 18); g.fillStyle(0x6fbd69, 1).fillEllipse(8, 22, 12, 6); g.fillStyle(0x6fbd69, 1).fillEllipse(16, 26, 12, 6); g.fillStyle(0xff82b2, 1).fillCircle(12, 8, 5); g.fillStyle(0xffc0d5, 1).fillCircle(12, 3, 4); g.fillStyle(0xffc0d5, 1).fillCircle(7, 8, 4); g.fillStyle(0xffc0d5, 1).fillCircle(17, 8, 4); g.fillStyle(0xffc0d5, 1).fillCircle(12, 13, 4); g.fillStyle(0xffe36e, 1).fillCircle(12, 8, 3); });
     T('rock', 42, 26, () => { g.fillStyle(0x526579, 1).fillPoints([new Phaser.Math.Vector2(2, 23), new Phaser.Math.Vector2(7, 9), new Phaser.Math.Vector2(18, 2), new Phaser.Math.Vector2(32, 6), new Phaser.Math.Vector2(40, 23)], true); g.fillStyle(0x8fa5b5, 1).fillPoints([new Phaser.Math.Vector2(7, 18), new Phaser.Math.Vector2(12, 9), new Phaser.Math.Vector2(19, 5), new Phaser.Math.Vector2(25, 10), new Phaser.Math.Vector2(20, 20)], true); g.lineStyle(1.5, 0x354b60, 1).strokePoints([new Phaser.Math.Vector2(2, 23), new Phaser.Math.Vector2(7, 9), new Phaser.Math.Vector2(18, 2), new Phaser.Math.Vector2(32, 6), new Phaser.Math.Vector2(40, 23)], true); });
@@ -104,5 +123,7 @@ export class PreloadScene extends Phaser.Scene {
     g.destroy();
     for (const k of ['ground', 'plat', 'coin', 'star', 'heart', 'slime', 'spike', 'flag', 'flag_on', 'goal', 'sign', 'spark', 'crate', 'pet', 'treasure', 'cloud', 'hills', 'far-mountains', 'anime-forest', 'soft-cloud', 'boss', 'tree', 'bush', 'flower', 'rock']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.textures.get('coin').setFilter(Phaser.Textures.FilterMode.LINEAR);
+    this.textures.get('soft-cloud').setFilter(Phaser.Textures.FilterMode.LINEAR);
+    this.textures.get('tree').setFilter(Phaser.Textures.FilterMode.LINEAR);
   }
 }
