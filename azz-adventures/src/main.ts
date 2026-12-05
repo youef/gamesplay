@@ -13,10 +13,10 @@ import { ThreeWorld } from './game/three/ThreeWorld';
 import { UpgradeScene } from './game/scenes/UpgradeScene';
 
 const game = new Phaser.Game({
-  // Keep the 16:9 game layout centered and fully visible on phones and tablets.
+  // Expand the visible game area to the device viewport without cropping the top or bottom.
   type: Phaser.CANVAS, parent: 'game', width: 960, height: 540, backgroundColor: '#102b49',
   pixelArt: true, roundPixels: true,
-  scale: { mode: Phaser.Scale.ENVELOP, autoCenter: Phaser.Scale.CENTER_BOTH },
+  scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 1100 }, debug: false } },
   input: { activePointers: 5, gamepad: true },
   scene: [BootScene, PreloadScene, MenuScene, ShopScene, UpgradeScene, GameScene, UIScene, PauseScene, VictoryScene],
