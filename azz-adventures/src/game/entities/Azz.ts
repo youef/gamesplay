@@ -7,7 +7,7 @@ const A: Record<string, { f: number[]; r: number; loop?: boolean }> = {
   eat: { f: [10], r: 1 }, wave: { f: [2, 0], r: 4, loop: true }, celebrate: { f: [28, 2], r: 5, loop: true }, hurt: { f: [6], r: 1 }, interact: { f: [30], r: 1 },
 };
 export class Azz extends Phaser.Physics.Arcade.Sprite {
-  hp = 3; invul = 0; stun = 0; private coyote = 0; private buf = 0; private jumps = 0; private dashT = 0; private dashCd = 0; private shieldT = 0; private shieldCd = 0; private shielded = false; private groundPound = false; private idleT = 0; private landT = 0; private wasAir = false; private act = 0; private visualClock = 0; face = 1; frozen = false;
+  hp = 3; invul = 0; stun = 0; private coyote = 0; private buf = 0; private jumps = 0; private dashT = 0; private dashCd = 0; private shieldT = 0; private shieldCd = 0; private shielded = false; private groundPound = false; private idleT = 0; private landT = 0; private wasAir = false; private act = 0; private visualClock = 0; private scarf: Phaser.GameObjects.Image; private emblem: Phaser.GameObjects.Image; face = 1; frozen = false;
   get isFireDashing() { return this.dashT > 0; }
   get hasShield() { return this.shielded; }
   get isGroundPounding() { return this.groundPound; }
@@ -20,6 +20,8 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
   constructor(s: Phaser.Scene, x: number, y: number) {
     super(s, x, y, 'azz', 0); s.add.existing(this); s.physics.add.existing(this);
     this.setOrigin(0.5, 1).setScale(0.62).setDepth(10); (this.body as Phaser.Physics.Arcade.Body).setSize(46, 112).setOffset(49, 22); this.setMaxVelocity(600, 900);
+    this.scarf = s.add.image(x - 12, y - 58, 'azz-scarf').setOrigin(0.12, 0.45).setScale(0.62).setDepth(9.85);
+    this.emblem = s.add.image(x + 3, y - 44, 'azz-emblem').setScale(0.62).setDepth(10.2);
     Azz.anims(s);
   }
   play2(k: string) { this.anims.play('azz-' + k, true); }
@@ -55,6 +57,11 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
       if (!c.jumpHeld && b.velocity.y < -200) this.setVelocityY(-200);
     }
     this.setFlipX(this.face > 0);
+    // Signature scarf and chest crest follow the hero with a light wind sway.
+    const scarfX = this.x - this.face * 13;
+    this.scarf.setPosition(scarfX, this.y - 57 + Math.sin(this.visualClock * 8) * 1.8)
+      .setFlipX(this.face < 0).setRotation(Math.sin(this.visualClock * 6 + this.face) * 0.055 + (this.dashT > 0 ? -this.face * 0.18 : 0));
+    this.emblem.setPosition(this.x + this.face * 3, this.y - 44).setFlipX(this.face < 0);
     const idle = ground && !c.dir && this.dashT <= 0;
     this.idleT = idle && this.act <= 0 ? this.idleT + dt : 0;
     if (this.act > 0 && idle) this.play2('interact');
