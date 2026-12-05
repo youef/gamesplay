@@ -32,28 +32,36 @@ export class MenuScene extends Phaser.Scene {
 
   private mainMenu() {
     const sv = SaveSystem.data;
-    panel(this, 480, 275, 690, 400, 0x102b49, 0.9);
-    txt(this, 480, 105, 'AZZ ADVENTURES', 25, '#cceeff');
-    txt(this, 480, 158, 'مغامرات عز', 54, '#ffe08a', '#49351e');
-    txt(this, 480, 208, 'عالم من القفز والاكتشاف والتحديات', 20, '#eaf7ff');
-    const azz = this.add.sprite(190, 454, 'azz', 0).setOrigin(0.5,1).setScale(1.9).setDepth(550);
+    const upgrades = sv.upgrades || { speed: 0, jump: 0, dash: 0 };
+    const rank = 1 + upgrades.speed + upgrades.jump + upgrades.dash;
+    panel(this,480,278,850,458,0x102b49,0.91);
+    txt(this,480,65,'AZZ  •  ADVENTURES',20,'#cceeff');
+    txt(this,480,112,'مغامرات عز',48,'#ffe08a','#49351e');
+    txt(this,480,157,'رحلتك تبدأ هنا… اكتشف عوالم جديدة واصنع بطولتك',17,'#eaf7ff');
+    panel(this,480,205,720,48,0x071a2e,0.72);
+    txt(this,265,205,'🪙  '+sv.coins,17,'#ffe08a');
+    txt(this,475,205,'★  '+sv.stars,17,'#fff2a6');
+    txt(this,690,205,'🏁  '+sv.unlocked+' / '+LEVELS.length,16,'#d9efff');
+    panel(this,270,365,310,230,0x173d5c,0.92);
+    const azz=this.add.sprite(270,410,'azz',0).setOrigin(0.5,1).setScale(1.45).setDepth(550);
     azz.play('azz-wave');
-    const pet = this.add.image(292, 458, 'pet').setOrigin(0.5,1).setScale(1.3).setDepth(550);
-    this.tweens.add({ targets: [azz,pet], y: 447, duration: 850, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    const hasProgress = sv.lastLevel > 0 || sv.coins > 0;
-    if (hasProgress) {
-      button(this, 480, 286, 420, 56, 'متابعة المغامرة', () => { Sfx.unlock(); fade(this,'Game',{level:Math.min(sv.lastLevel,LEVELS.length-1)}); }, 0x218c72);
-      button(this, 480, 354, 420, 52, 'بدء مغامرة جديدة', () => { Sfx.unlock(); fade(this,'Game',{level:0}); }, 0x287fba);
-    } else {
-      button(this, 480, 320, 420, 60, 'ابدأ المغامرة', () => { Sfx.unlock(); fade(this,'Game',{level:0}); }, 0x218c72);
-    }
-    button(this, 250, 424, 190, 48, 'متجر المظاهر', () => { Sfx.unlock(); fade(this, 'Shop'); }, 0x8b68c8);
-    button(this, 455, 424, 190, 48, 'خريطة العوالم', () => { Sfx.unlock(); this.scene.restart({levels:true}); }, 0xe59b3b);
-    button(this, 660, 424, 190, 48, 'إعادة التقدم', () => {
-      if (confirm('هل تريد مسح جميع مراحل وإنجازات اللعبة؟')) { SaveSystem.reset(); SaveSystem.save(); this.scene.restart(); }
-    }, 0x536b85);
-    txt(this, 480, 480, 'العملات  ' + sv.coins + '     ★  ' + sv.stars + '     المراحل  ' + sv.unlocked + ' / ' + LEVELS.length, 18, '#fff0b4');
-    txt(this, 480, 520, 'AZZ ADVENTURES  •  مغامرة تبدأ بخطوة', 13, '#eaf5ff');
+    const pet=this.add.image(365,414,'pet').setOrigin(0.5,1).setScale(0.9).setDepth(550);
+    this.tweens.add({targets:[azz,pet],y:'-=8',duration:900,yoyo:true,repeat:-1,ease:'Sine.inOut'});
+    txt(this,270,430,'المستوى '+rank,18,'#ffe08a');
+    txt(this,270,458,'سرعة '+upgrades.speed+'  •  قفز '+upgrades.jump+'  •  اندفاع '+upgrades.dash,12,'#d9efff');
+    txt(this,270,485,'المظهر: '+(sv.equippedSkin==='classic'?'البطل الأصلي':sv.equippedSkin),13,'#ffffff');
+    panel(this,665,365,390,230,0x173d5c,0.92);
+    const hasProgress=sv.lastLevel>0||sv.coins>0||sv.unlocked>1;
+    button(this,665,294,320,48,hasProgress?'▶  متابعة المغامرة':'▶  ابدأ المغامرة',()=>{
+      Sfx.unlock();fade(this,'Game',{level:Math.min(sv.lastLevel,LEVELS.length-1)});
+    },0x218c72);
+    button(this,665,350,320,42,'⚔  تطوير الشخصية',()=>{Sfx.click();fade(this,'Upgrades');},0x287fba);
+    button(this,665,400,154,40,'🎨 متجر المظاهر',()=>{Sfx.unlock();fade(this,'Shop');},0x8b68c8);
+    button(this,827,400,154,40,'🗺 خريطة العوالم',()=>{Sfx.unlock();this.scene.restart({levels:true});},0xe59b3b);
+    button(this,665,448,320,34,'إعادة ضبط التقدم',()=>{
+      if(confirm('هل تريد مسح جميع مراحل وإنجازات اللعبة؟')){SaveSystem.reset();SaveSystem.save();this.scene.restart();}
+    },0x536b85);
+    txt(this,480,518,'مغامرة تبدأ بخطوة  •  AZZ ADVENTURES',13,'#eaf5ff');
   }
 
   private levelSelect() {
