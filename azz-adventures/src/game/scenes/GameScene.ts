@@ -24,9 +24,34 @@ export class GameScene extends Phaser.Scene {
     this.hills = this.add.tileSprite(0, 320, 960, 200, 'hills').setOrigin(0, 0).setScrollFactor(0).setDepth(-19.4);
     this.forestLayer = this.add.tileSprite(0, 290, 960, 190, 'anime-forest').setOrigin(0, 0).setScrollFactor(0).setDepth(-18.8);
     for (let i = 0; i < 6; i++) this.clouds.push(this.add.image(i * 200, 60 + (i % 3) * 50, 'cloud').setScrollFactor(0.15 + (i % 3) * 0.05).setDepth(-18).setAlpha(0.85));
+    const worldTints = [
+      { mountains: 0xffffff, hills: 0xffffff, forest: 0xffffff },
+      { mountains: 0xffd9b1, hills: 0xf4c17d, forest: 0xd8b17d },
+      { mountains: 0xd8eaff, hills: 0xb9d7ef, forest: 0xc3d7e6 },
+    ];
+    const tint = worldTints[this.li % worldTints.length];
+    this.farMountains.setTint(tint.mountains);
+    this.hills.setTint(tint.hills);
+    this.forestLayer.setTint(tint.forest);
     for (let tile = 7; tile < def.width - 3; tile += 13) {
-      const tree = this.add.image(tile * TS, GY - 5, 'tree').setOrigin(0.5, 1).setScale(0.78 + (tile % 3) * 0.1).setAlpha(0.72).setDepth(-17.4);
+      const tree = this.add.image(tile * TS, GY - 5, 'tree').setOrigin(0.5, 1)
+        .setScale(0.78 + (tile % 3) * 0.1).setAlpha(0.72).setDepth(-17.4);
       tree.setScrollFactor(0.92);
+    }
+    // Small foreground details make each stretch of ground feel intentionally composed.
+    for (let tile = 3; tile < def.width - 2; tile += 4) {
+      if (!def.ground.some(([a, b]) => tile >= a && tile < b)) continue;
+      const pattern = (tile + this.li * 3) % 7;
+      if (pattern === 0 || pattern === 4) {
+        this.add.image(tile * TS + 16, GY - 7, 'bush').setOrigin(0.5, 1)
+          .setScale(0.56 + (tile % 2) * 0.12).setAlpha(0.9).setDepth(2.7);
+      } else if (pattern === 2 || pattern === 6) {
+        this.add.image(tile * TS + 16, GY - 7, 'flower').setOrigin(0.5, 1)
+          .setScale(0.8 + (tile % 3) * 0.12).setDepth(2.7);
+      } else if (pattern === 3) {
+        this.add.image(tile * TS + 16, GY - 7, 'rock').setOrigin(0.5, 1)
+          .setScale(0.7 + (tile % 2) * 0.12).setAlpha(0.86).setDepth(2.7);
+      }
     }
     this.physics.world.setBounds(0, 0, W, 800); this.physics.world.setBoundsCollision(true, true, false, false);
     const solids = this.physics.add.staticGroup();
