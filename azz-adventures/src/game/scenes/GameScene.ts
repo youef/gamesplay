@@ -20,7 +20,9 @@ export class GameScene extends Phaser.Scene {
     const def = (this.def = LEVELS[this.li]); const W = def.width * TS;
     this.cameras.main.fadeIn(250, 0, 0, 0);
     const sky = this.add.graphics().setScrollFactor(0).setDepth(-20); sky.fillGradientStyle(def.sky[0], def.sky[0], def.sky[1], def.sky[1], 1).fillRect(0, 0, 960, 540);
-    this.hills = this.add.tileSprite(0, 320, 960, 200, 'hills').setOrigin(0, 0).setScrollFactor(0).setDepth(-19);
+    this.farMountains = this.add.tileSprite(0, 120, 960, 250, 'far-mountains').setOrigin(0, 0).setScrollFactor(0).setDepth(-19.8);
+    this.hills = this.add.tileSprite(0, 320, 960, 200, 'hills').setOrigin(0, 0).setScrollFactor(0).setDepth(-19.4);
+    this.forestLayer = this.add.tileSprite(0, 290, 960, 190, 'anime-forest').setOrigin(0, 0).setScrollFactor(0).setDepth(-18.8);
     for (let i = 0; i < 6; i++) this.clouds.push(this.add.image(i * 200, 60 + (i % 3) * 50, 'cloud').setScrollFactor(0.15 + (i % 3) * 0.05).setDepth(-18).setAlpha(0.85));
     this.physics.world.setBounds(0, 0, W, 800); this.physics.world.setBoundsCollision(true, true, false, false);
     const solids = this.physics.add.staticGroup();
