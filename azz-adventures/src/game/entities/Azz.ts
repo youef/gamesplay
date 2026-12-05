@@ -7,7 +7,10 @@ const A: Record<string, { f: number[]; r: number; loop?: boolean }> = {
   eat: { f: [10], r: 1 }, wave: { f: [2, 0], r: 4, loop: true }, celebrate: { f: [28, 2], r: 5, loop: true }, hurt: { f: [6], r: 1 }, interact: { f: [30], r: 1 },
 };
 export class Azz extends Phaser.Physics.Arcade.Sprite {
-  hp = 3; invul = 0; stun = 0; private coyote = 0; private buf = 0; private jumps = 0; private dashT = 0; private dashCd = 0; private idleT = 0; private landT = 0; private wasAir = false; private act = 0; face = 1; frozen = false;
+  hp = 3; invul = 0; stun = 0; private coyote = 0; private buf = 0; private jumps = 0; private dashT = 0; private dashCd = 0; private shieldT = 0; private shieldCd = 0; private shielded = false; private groundPound = false; private idleT = 0; private landT = 0; private wasAir = false; private act = 0; face = 1; frozen = false;
+  get isFireDashing() { return this.dashT > 0; }
+  get hasShield() { return this.shielded; }
+  get isGroundPounding() { return this.groundPound; }
   static anims(s: Phaser.Scene) {
     for (const k of Object.keys(A)) if (!s.anims.exists('azz-' + k)) s.anims.create({ key: 'azz-' + k, frames: A[k].f.map(f => ({ key: 'azz', frame: f })), frameRate: A[k].r, repeat: A[k].loop ? -1 : 0 });
   }
@@ -18,28 +21,34 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
   }
   play2(k: string) { this.anims.play('azz-' + k, true); }
   hurt(fromX: number): boolean {
-    if (this.invul > 0) return false; this.hp--; this.invul = 1.3; this.stun = 0.35; Sfx.hurt();
+    if (this.invul > 0) return false;
+    if (this.shielded) { this.shielded = false; this.shieldT = 0; this.invul = 0.75; this.setTint(0xffffff); Sfx.dash(); this.emit('shield-break'); return false; }
+    this.hp--; this.invul = 1.3; this.stun = 0.35; Sfx.hurt();
     this.setVelocity(this.x < fromX ? -220 : 220, -300); this.dashT = 0; (this.body as Phaser.Physics.Arcade.Body).allowGravity = true; return true;
   }
   bounce() { this.setVelocityY(-420); this.jumps = 1; }
   doAction(a: number) { this.act = a; }
   tick(c: Cmd, dt: number) {
-    const b = this.body as Phaser.Physics.Arcade.Body; const ground = b.blocked.down || b.touching.down;
+    const b = this.body as Phaser.Physics.Arcade.Body; const ground = b.blocked.down || b.touching.down; const landed = ground && this.wasAir;
     this.invul = Math.max(0, this.invul - dt); this.setAlpha(this.invul > 0 && Math.floor(this.invul * 16) % 2 ? 0.35 : 1);
-    this.dashCd -= dt; this.act -= dt;
+    this.dashCd -= dt; this.shieldCd -= dt; this.act -= dt;
+    this.shieldT = Math.max(0, this.shieldT - dt);
+    if (this.shielded && this.shieldT <= 0) { this.shielded = false; this.clearTint(); }
     if (this.frozen) { this.setVelocityX(0); return; }
     if (this.stun > 0) { this.stun -= dt; this.play2('hurt'); return; }
-    if (ground) { this.coyote = 0.1; this.jumps = 0; if (this.wasAir) { this.landT = 0.1; } } else this.coyote -= dt;
+    if (ground) { this.coyote = 0.1; this.jumps = 0; if (landed) { this.landT = 0.1; if (this.groundPound) { this.groundPound = false; this.emit('ground-pound'); } } } else this.coyote -= dt;
     this.wasAir = !ground; this.landT -= dt;
     this.buf = c.jumpPressed ? 0.12 : this.buf - dt;
     if (c.dir) this.face = c.dir;
-    if (c.dashPressed && this.dashCd <= 0) { this.dashT = 0.16; this.dashCd = 0.6; b.allowGravity = false; this.setVelocityY(0); Sfx.dash(); }
+    if (c.shieldPressed && this.shieldCd <= 0 && !this.shielded) { this.shielded = true; this.shieldT = 3.5; this.shieldCd = 8; this.setTint(0x8be9ff); }
+    if (c.slamPressed && !ground && !this.groundPound) { this.groundPound = true; this.dashT = 0; b.allowGravity = true; this.setVelocityX(0); this.setVelocityY(780); }
+    if (c.dashPressed && this.dashCd <= 0 && !this.groundPound) { this.dashT = 0.2; this.dashCd = 0.7; b.allowGravity = false; this.setVelocityY(0); Sfx.dash(); this.emit('fire-dash'); }
     if (this.dashT > 0) { this.dashT -= dt; this.setVelocityX(this.face * 520); if (this.dashT <= 0) b.allowGravity = true; }
     else {
       const run = Math.abs(b.velocity.x) > 150; const target = c.dir * 230; const acc = ground ? 1900 : 1100;
       const vx = b.velocity.x; const dv = target - vx; this.setVelocityX(vx + Math.sign(dv) * Math.min(Math.abs(dv), acc * dt)); void run;
       if (this.buf > 0 && this.coyote > 0) { this.setVelocityY(-560); this.jumps = 1; this.coyote = 0; this.buf = 0; Sfx.jump(); }
-      else if (c.jumpPressed && !ground && this.jumps < 2 && this.coyote <= 0) { this.setVelocityY(-520); this.jumps = 2; Sfx.jump2(); this.emit('djump'); }
+      else if (c.jumpPressed && !ground && this.jumps < 3 && this.coyote <= 0) { this.setVelocityY(this.jumps === 1 ? -520 : -490); this.jumps++; Sfx.jump2(); this.emit('djump'); }
       if (!c.jumpHeld && b.velocity.y < -200) this.setVelocityY(-200);
     }
     this.setFlipX(this.face > 0);
