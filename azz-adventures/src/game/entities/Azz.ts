@@ -9,7 +9,7 @@ const A: Record<string, { f: number[]; r: number; loop?: boolean }> = {
   eat: { f: [10], r: 1 }, wave: { f: [2, 0], r: 4, loop: true }, celebrate: { f: [28, 2], r: 5, loop: true }, hurt: { f: [6], r: 1 }, interact: { f: [30], r: 1 },
 };
 export class Azz extends Phaser.Physics.Arcade.Sprite {
-  hp = 3; invul = 0; stun = 0; private coyote = 0; private buf = 0; private jumps = 0; private dashT = 0; private dashCd = 0; private shieldT = 0; private shieldCd = 0; private shielded = false; private groundPound = false; private idleT = 0; private landT = 0; private wasAir = false; private act = 0; private visualClock = 0; private scarf: Phaser.GameObjects.Image; private emblem: Phaser.GameObjects.Image; private skinTint = 0xffffff; face = 1; frozen = false;
+  hp = 3; private runSpeed = 230; private jumpPower = 560; private dashCooldown = 1.05; invul = 0; stun = 0; private coyote = 0; private buf = 0; private jumps = 0; private dashT = 0; private dashCd = 0; private shieldT = 0; private shieldCd = 0; private shielded = false; private groundPound = false; private idleT = 0; private landT = 0; private wasAir = false; private act = 0; private visualClock = 0; private scarf: Phaser.GameObjects.Image; private emblem: Phaser.GameObjects.Image; private skinTint = 0xffffff; face = 1; frozen = false;
   get isFireDashing() { return this.dashT > 0; }
   get hasShield() { return this.shielded; }
   get isGroundPounding() { return this.groundPound; }
@@ -21,7 +21,7 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
   }
   constructor(s: Phaser.Scene, x: number, y: number) {
     super(s, x, y, 'azz', 0); s.add.existing(this); s.physics.add.existing(this);
-    this.setOrigin(0.5, 1).setScale(0.62).setDepth(10);
+    this.setOrigin(0.5, 1).setScale(0.62).setDepth(10);\n    const upgrades = SaveSystem.data.upgrades || { speed: 0, jump: 0, dash: 0 };\n    this.runSpeed = 230 + upgrades.speed * 24; this.jumpPower = 560 + upgrades.jump * 35; this.dashCooldown = Math.max(0.72, 1.05 - upgrades.dash * 0.11);
     const skin = getSkin(SaveSystem.data.equippedSkin || 'classic'); this.skinTint = skin.tint; this.setTint(skin.tint); (this.body as Phaser.Physics.Arcade.Body).setSize(46, 112).setOffset(49, 22); this.setMaxVelocity(600, 900);
     this.scarf = s.add.image(x - 12, y - 58, 'azz-scarf').setOrigin(0.12, 0.45).setScale(0.62).setDepth(9.85);
     this.emblem = s.add.image(x + 3, y - 44, 'azz-emblem').setScale(0.62).setTint(skin.emblem).setDepth(10.2);
@@ -51,13 +51,13 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
     if (c.dir) this.face = c.dir;
     if (c.shieldPressed && this.shieldCd <= 0 && !this.shielded) { this.shielded = true; this.shieldT = 5; this.shieldCd = 7; this.setTint(0x8be9ff); this.emit('shield-on'); }
     if (c.slamPressed && !ground && !this.groundPound) { this.groundPound = true; this.dashT = 0; b.allowGravity = true; this.setVelocityX(0); this.setVelocityY(780); }
-    if (c.dashPressed && this.dashCd <= 0 && !this.groundPound) { this.dashT = 0.26; this.dashCd = 1.05; if (!this.shielded) this.setTint(0xffa13b); b.allowGravity = false; this.setVelocityY(0); this.setVelocityX(this.face * 620); this.invul = Math.max(this.invul, 0.28); Sfx.dash(); this.emit('fire-dash'); }
+    if (c.dashPressed && this.dashCd <= 0 && !this.groundPound) { this.dashT = 0.26; this.dashCd = this.dashCooldown; if (!this.shielded) this.setTint(0xffa13b); b.allowGravity = false; this.setVelocityY(0); this.setVelocityX(this.face * 620); this.invul = Math.max(this.invul, 0.28); Sfx.dash(); this.emit('fire-dash'); }
     if (this.dashT > 0) { this.dashT -= dt; this.setVelocityX(this.face * 620); if (this.dashT <= 0) { b.allowGravity = true; if (!this.shielded) this.applySkinTint(); this.emit('fire-dash-end'); } }
     else {
-      const run = Math.abs(b.velocity.x) > 150; const target = c.dir * 230; const acc = ground ? 1900 : 1100;
+      const run = Math.abs(b.velocity.x) > 150; const target = c.dir * this.runSpeed; const acc = ground ? 1900 : 1100;
       const vx = b.velocity.x; const dv = target - vx; this.setVelocityX(vx + Math.sign(dv) * Math.min(Math.abs(dv), acc * dt)); void run;
-      if (this.buf > 0 && this.coyote > 0) { this.setVelocityY(-560); this.jumps = 1; this.coyote = 0; this.buf = 0; Sfx.jump(); }
-      else if (c.jumpPressed && !ground && this.jumps < 3 && this.coyote <= 0) { const next = this.jumps + 1; this.setVelocityY(next === 3 ? -560 : -510); this.jumps = next; Sfx.jump2(); this.emit(next === 3 ? 'triple-jump' : 'djump'); }
+      if (this.buf > 0 && this.coyote > 0) { this.setVelocityY(-this.jumpPower); this.jumps = 1; this.coyote = 0; this.buf = 0; Sfx.jump(); }
+      else if (c.jumpPressed && !ground && this.jumps < 3 && this.coyote <= 0) { const next = this.jumps + 1; this.setVelocityY(next === 3 ? -this.jumpPower : -(this.jumpPower - 50)); this.jumps = next; Sfx.jump2(); this.emit(next === 3 ? 'triple-jump' : 'djump'); }
       if (!c.jumpHeld && b.velocity.y < -200) this.setVelocityY(-200);
     }
     this.setFlipX(this.face > 0);
