@@ -11,11 +11,11 @@ import { txt } from '../ui/Menus';
 const TS = 32, GY = 480;
 export class GameScene extends Phaser.Scene {
   private li = 0; private def!: LevelDef; private player!: Azz; private inp!: InputSystem;
-  private coins = 0; private stars = 0; private enemies: Enemy[] = []; private breakables!: Phaser.Physics.Arcade.StaticGroup; private signs: { x: number; y: number; t: string }[] = [];
+  private coins = 0; private stars = 0; private enemies: Enemy[] = []; private breakables!: Phaser.Physics.Arcade.StaticGroup; private treasures!: Phaser.Physics.Arcade.StaticGroup; private treasureChests: Phaser.GameObjects.Image[] = []; private pet!: Phaser.GameObjects.Image; private petSignal!: Phaser.GameObjects.Text; private signs: { x: number; y: number; t: string }[] = [];
   private respawn = { x: 64, y: 440 }; private done = false; private hills!: Phaser.GameObjects.TileSprite; private clouds: Phaser.GameObjects.Image[] = [];
   private bubble?: Phaser.GameObjects.Container; private onPauseReq = () => this.doPause(); private onHidden = () => { SaveSystem.save(); this.doPause(); };
   constructor() { super('Game'); }
-  init(d: { level: number }) { this.li = d?.level ?? 0; this.coins = 0; this.stars = 0; this.enemies = []; this.signs = []; this.done = false; this.clouds = []; this.pendingCoins = []; }
+  init(d: { level: number }) { this.li = d?.level ?? 0; this.coins = 0; this.stars = 0; this.enemies = []; this.signs = []; this.treasureChests = []; this.done = false; this.clouds = []; this.pendingCoins = []; }
   create() {
     const def = (this.def = LEVELS[this.li]); const W = def.width * TS;
     this.cameras.main.fadeIn(250, 0, 0, 0);
@@ -46,11 +46,17 @@ export class GameScene extends Phaser.Scene {
     const eg = this.physics.add.group(); def.enemies.forEach(([x, y, r]) => { const e = new Enemy(this, x * TS + 16, y, r); this.enemies.push(e); eg.add(e); });
     // player
     this.player = new Azz(this, 2 * TS, GY - 40); this.respawn = { x: 2 * TS, y: GY - 40 };
+    this.pet = this.add.image(this.player.x - 38, this.player.y - 3, 'pet').setOrigin(0.5, 1).setScale(1.1).setDepth(9);
+    this.petSignal = this.add.text(this.pet.x, this.pet.y - 42, '', { fontFamily: 'Arial', fontSize: '25px', color: '#ffe45c', stroke: '#39230f', strokeThickness: 4 }).setOrigin(0.5).setDepth(16).setVisible(false);
+    this.treasures = this.physics.add.staticGroup();
+    const treasureTiles = this.li === 0 ? [12, 52, 90] : this.li === 1 ? [8, 43, 100] : [5, 35, 105];
+    treasureTiles.forEach(tile => { const chest = this.treasures.create(tile * TS + 16, GY - 2, 'treasure') as Phaser.GameObjects.Image; chest.setOrigin(0.5, 1).setDepth(3).setVisible(false); const body = chest.body as Phaser.Physics.Arcade.StaticBody; body.enable = false; this.treasureChests.push(chest); });
     this.inp = new InputSystem(this);
     this.physics.add.collider(this.player, solids); this.physics.add.collider(this.player, this.breakables); this.physics.add.collider(eg, solids);
     this.player.on('fire-dash', () => this.burst(this.player.x, this.player.y - 28, 0xff6d00, 16));
     this.player.on('ground-pound', () => this.breakNearbyCrates());
     this.physics.add.overlap(this.player, this.itemsRef.items, (_p, o) => this.pick(o as Collectible));
+    this.physics.add.overlap(this.player, this.treasures, (_p, o) => this.collectTreasure(o as Phaser.GameObjects.Image));
     this.physics.add.overlap(this.player, eg, (_p, e) => this.touchEnemy(e as Enemy));
     this.physics.add.overlap(this.player, hazards, () => { if (this.player.hurt(this.player.x)) this.afterHit(); });
     flags.forEach(f => this.physics.add.overlap(this.player, f, () => { if (f.texture.key !== 'flag_on') { f.setTexture('flag_on'); this.respawn = { x: f.x, y: GY - 40 }; Sfx.check(); this.burst(f.x, f.y - 40, 0xffd54a, 12); } }));
@@ -76,6 +82,11 @@ export class GameScene extends Phaser.Scene {
     if (!o.active) return; const k = o.kind; this.burst(o.x, o.y, k === 'coin' ? 0xffd54a : 0xfff176, k === 'coin' ? 6 : 14); o.destroy();
     if (k === 'coin') { this.coins++; Sfx.coin(); } else { this.stars++; Sfx.star(); this.cameras.main.shake(120, 0.003); }
     this.emitHud();
+  }
+  private collectTreasure(chest: Phaser.GameObjects.Image) {
+    if (!chest.active || !chest.visible) return;
+    this.treasures.remove(chest, true, true); this.coins += 5; this.burst(chest.x, chest.y - 10, 0xffd54a, 24); Sfx.star(); this.emitHud();
+    this.petSignal.setText('♥').setColor('#ff6688').setVisible(true);
   }
   private touchEnemy(e: Enemy) {
     if (e.dead) return;
@@ -114,6 +125,15 @@ export class GameScene extends Phaser.Scene {
     const dt = Math.min(dms / 1000, 0.05); const c = this.inp.read();
     if (!this.done && c.interactPressed) { const s = this.signs.find(s => Math.abs(s.x - this.player.x) < 90); if (s) this.say(s.x, s.y, s.t); this.player.doAction(0.4); }
     this.player.tick(c, dt); this.enemies.forEach(e => e.active && e.tick());
+    const petX = this.player.x - (this.player.face || 1) * 34, petY = this.player.y - 3;
+    this.pet.x = Phaser.Math.Linear(this.pet.x, petX, Math.min(1, dt * 7)); this.pet.y = Phaser.Math.Linear(this.pet.y, petY, Math.min(1, dt * 7)); this.pet.setFlipX(this.player.face < 0);
+    this.treasureChests.forEach(chest => { if (!chest.active || chest.visible) return; if (Phaser.Math.Distance.Between(this.pet.x, this.pet.y, chest.x, chest.y) < 175) { chest.setVisible(true); (chest.body as Phaser.Physics.Arcade.StaticBody).enable = true; (chest.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject(); this.burst(chest.x, chest.y - 10, 0xffd54a, 12); this.tweens.add({ targets: chest, scale: 1.12, duration: 180, yoyo: true }); } });
+    const treasureNearby = this.treasureChests.some(chest => chest.active && chest.visible && Phaser.Math.Distance.Between(this.player.x, this.player.y, chest.x, chest.y) < 145);
+    const enemyNearby = this.enemies.some(e => e.active && !e.dead && Phaser.Math.Distance.Between(this.pet.x, this.pet.y, e.x, e.y) < 185 && Math.abs(this.pet.y - e.y) < 100);
+    this.petSignal.setPosition(this.pet.x, this.pet.y - 42);
+    if (enemyNearby) this.petSignal.setText('!').setColor('#ff4b4b').setVisible(true);
+    else if (treasureNearby) this.petSignal.setText('★').setColor('#ffe45c').setVisible(true);
+    else this.petSignal.setVisible(false);
     const sx = this.cameras.main.scrollX; this.hills.tilePositionX = sx * 0.25; this.clouds.forEach((cl, i) => { cl.x = ((i * 200 - sx * (0.15 + (i % 3) * 0.05) - this.time.now * 0.01) % 1160 + 1160) % 1160 - 100; });
     if (!this.done && this.player.y > 640) { this.player.hp = Math.max(0, this.player.hp - 1); this.emitHud(); Sfx.hurt(); if (this.player.hp <= 0) this.lose(); else { this.player.setPosition(this.respawn.x, this.respawn.y); this.player.setVelocity(0, 0); this.player.invul = 1.5; } }
   }
