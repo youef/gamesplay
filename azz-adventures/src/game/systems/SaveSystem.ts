@@ -1,7 +1,7 @@
 export interface Settings { music: number; sfx: number; touch: 'auto' | 'on' | 'off'; touchScale: number; touchAlpha: number; }
-export interface SaveData { v: 1; coins: number; stars: number; unlocked: number; best: Record<string, { stars: number; coins: number }>; settings: Settings; lastLevel: number; }
+export interface SaveData { v: 2; ownedSkins: string[]; equippedSkin: string; coins: number; stars: number; unlocked: number; best: Record<string, { stars: number; coins: number }>; settings: Settings; lastLevel: number; }
 const KEY = 'azz-adventures-save-v1';
-const def = (): SaveData => ({ v: 1, coins: 0, stars: 0, unlocked: 1, best: {}, lastLevel: 0,
+const def = (): SaveData => ({ v: 2, ownedSkins: ['classic'], equippedSkin: 'classic', coins: 0, stars: 0, unlocked: 1, best: {}, lastLevel: 0,
   settings: { music: 0.6, sfx: 0.8, touch: 'auto', touchScale: 1, touchAlpha: 0.55 } });
 const num = (x: unknown, a: number, lo = 0, hi = 1e9) => (typeof x === 'number' && isFinite(x) ? Math.min(hi, Math.max(lo, x)) : a);
 export const SaveSystem = {
@@ -10,6 +10,8 @@ export const SaveSystem = {
     try {
       const raw = localStorage.getItem(KEY); if (!raw) return;
       const j = JSON.parse(raw); const d = def();
+      d.ownedSkins = Array.isArray(j.ownedSkins) ? Array.from(new Set(['classic', ...j.ownedSkins.filter((x: unknown) => typeof x === 'string')])) : ['classic'];
+      d.equippedSkin = typeof j.equippedSkin === 'string' && d.ownedSkins.includes(j.equippedSkin) ? j.equippedSkin : 'classic';
       d.coins = num(j.coins, 0); d.stars = num(j.stars, 0); d.unlocked = num(j.unlocked, 1, 1, 999); d.lastLevel = num(j.lastLevel, 0);
       if (j.best && typeof j.best === 'object') for (const k of Object.keys(j.best)) d.best[k] = { stars: num(j.best[k]?.stars, 0, 0, 3), coins: num(j.best[k]?.coins, 0) };
       const s = j.settings || {};
