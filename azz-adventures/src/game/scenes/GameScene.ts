@@ -19,36 +19,23 @@ export class GameScene extends Phaser.Scene {
   create() {
     const def = (this.def = LEVELS[this.li]); const W = def.width * TS;
     this.cameras.main.fadeIn(250, 0, 0, 0);
-    // A clean layered sky: gradient, soft sunlight, distant peaks, haze and rolling hills.
+    // Simple clean sky: remove the triangular mountain/forest layers that were rendering as dark shapes.
     const sky = this.add.graphics().setScrollFactor(0).setDepth(-21);
     sky.fillGradientStyle(def.sky[0], def.sky[0], def.sky[1], def.sky[1], 1).fillRect(0, 0, 960, 540);
-    const sunGlow = this.add.graphics().setScrollFactor(0).setDepth(-20.5);
-    sunGlow.fillStyle(0xfff2c2, 0.08).fillCircle(780, 108, 100);
-    sunGlow.fillStyle(0xfff5d6, 0.12).fillCircle(780, 108, 68);
-    sunGlow.fillStyle(0xfff8df, 0.92).fillCircle(780, 108, 34);
-    sunGlow.fillStyle(0xffffff, 0.38).fillCircle(768, 96, 10);
-    this.farMountains = this.add.tileSprite(0, 105, 960, 265, 'far-mountains').setOrigin(0, 0).setScrollFactor(0).setDepth(-20);
-    const haze = this.add.graphics().setScrollFactor(0).setDepth(-19.6);
-    haze.fillGradientStyle(def.sky[1], def.sky[1], 0xe8f4e8, 0xe8f4e8, 0.32).fillRect(0, 260, 960, 190);
-    this.hills = this.add.tileSprite(0, 320, 960, 200, 'hills').setOrigin(0, 0).setScrollFactor(0).setDepth(-19.2);
-    this.forestLayer = this.add.tileSprite(0, 290, 960, 190, 'anime-forest').setOrigin(0, 0).setScrollFactor(0).setDepth(-18.8);
-    // Clouds live in screen space and drift gently; no double camera offset or jitter.
-    for (let i = 0; i < 7; i++) {
-      const cloud = this.add.image(35 + i * 165, 55 + (i % 3) * 48, 'soft-cloud')
-        .setScrollFactor(0).setDepth(-18).setAlpha(0.48 + (i % 3) * 0.1)
-        .setScale(0.62 + (i % 2) * 0.18);
-      cloud.setData('drift', 7 + (i % 3) * 3);
+    const sunlight = this.add.graphics().setScrollFactor(0).setDepth(-20);
+    sunlight.fillStyle(0xfff2c2, 0.08).fillCircle(780, 108, 100);
+    sunlight.fillStyle(0xfff5d6, 0.14).fillCircle(780, 108, 66);
+    sunlight.fillStyle(0xfff8df, 0.9).fillCircle(780, 108, 31);
+    this.hills = this.add.tileSprite(0, 335, 960, 205, 'hills')
+      .setOrigin(0, 0).setScrollFactor(0).setDepth(-19).setTint(0xffffff);
+    // Soft clouds only; no mountain silhouettes or dark triangular overlays.
+    for (let i = 0; i < 6; i++) {
+      const cloud = this.add.image(45 + i * 190, 65 + (i % 3) * 48, 'soft-cloud')
+        .setScrollFactor(0).setDepth(-18).setAlpha(0.52 + (i % 3) * 0.08)
+        .setScale(0.62 + (i % 2) * 0.16);
+      cloud.setData('drift', 6 + (i % 3) * 2);
       this.clouds.push(cloud);
     }
-    const worldTints = [
-      { mountains: 0xffffff, hills: 0xffffff, forest: 0xffffff },
-      { mountains: 0xffd9b1, hills: 0xf4c17d, forest: 0xd8b17d },
-      { mountains: 0xd8eaff, hills: 0xb9d7ef, forest: 0xc3d7e6 },
-    ];
-    const tint = worldTints[this.li % worldTints.length];
-    this.farMountains.setTint(tint.mountains);
-    this.hills.setTint(tint.hills);
-    this.forestLayer.setTint(tint.forest);
     for (let tile = 7; tile < def.width - 3; tile += 13) {
       const tree = this.add.image(tile * TS, GY - 5, 'tree').setOrigin(0.5, 1)
         .setScale(0.78 + (tile % 3) * 0.1).setAlpha(0.72).setDepth(-17.4);
@@ -199,9 +186,7 @@ export class GameScene extends Phaser.Scene {
     else if (treasureNearby) this.petSignal.setText('★').setColor('#ffe45c').setVisible(true);
     else this.petSignal.setVisible(false);
     const sx = this.cameras.main.scrollX;
-    this.farMountains.tilePositionX = sx * 0.055;
     this.hills.tilePositionX = sx * 0.16;
-    this.forestLayer.tilePositionX = sx * 0.32;
     this.clouds.forEach(cl => {
       cl.x += dt * (cl.getData('drift') as number);
       if (cl.x > 1080) cl.x = -150;
