@@ -47,8 +47,9 @@ export class MenuScene extends Phaser.Scene {
     } else {
       button(this, 480, 320, 420, 60, 'ابدأ المغامرة', () => { Sfx.unlock(); fade(this,'Game',{level:0}); }, 0x218c72);
     }
-    button(this, 365, 424, 210, 48, 'خريطة العوالم', () => { Sfx.unlock(); this.scene.restart({levels:true}); }, 0xe59b3b);
-    button(this, 595, 424, 210, 48, 'إعادة التقدم', () => {
+    button(this, 250, 424, 190, 48, 'متجر المظاهر', () => { Sfx.unlock(); fade(this, 'Shop'); }, 0x8b68c8);
+    button(this, 455, 424, 190, 48, 'خريطة العوالم', () => { Sfx.unlock(); this.scene.restart({levels:true}); }, 0xe59b3b);
+    button(this, 660, 424, 190, 48, 'إعادة التقدم', () => {
       if (confirm('هل تريد مسح جميع مراحل وإنجازات اللعبة؟')) { SaveSystem.reset(); SaveSystem.save(); this.scene.restart(); }
     }, 0x536b85);
     txt(this, 480, 480, 'العملات  ' + sv.coins + '     ★  ' + sv.stars + '     المراحل  ' + sv.unlocked + ' / ' + LEVELS.length, 18, '#fff0b4');
