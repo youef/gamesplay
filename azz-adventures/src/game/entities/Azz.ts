@@ -21,7 +21,9 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
   }
   constructor(s: Phaser.Scene, x: number, y: number) {
     super(s, x, y, 'azz', 0); s.add.existing(this); s.physics.add.existing(this);
-    this.setOrigin(0.5, 1).setScale(0.62).setDepth(10);\n    const upgrades = SaveSystem.data.upgrades || { speed: 0, jump: 0, dash: 0 };\n    this.runSpeed = 230 + upgrades.speed * 24; this.jumpPower = 560 + upgrades.jump * 35; this.dashCooldown = Math.max(0.72, 1.05 - upgrades.dash * 0.11);
+    this.setOrigin(0.5, 1).setScale(0.62).setDepth(10);
+    const upgrades = SaveSystem.data.upgrades || { speed: 0, jump: 0, dash: 0 };
+    this.runSpeed = 230 + upgrades.speed * 24; this.jumpPower = 560 + upgrades.jump * 35; this.dashCooldown = Math.max(0.72, 1.05 - upgrades.dash * 0.11);
     const skin = getSkin(SaveSystem.data.equippedSkin || 'classic'); this.skinTint = skin.tint; this.setTint(skin.tint); (this.body as Phaser.Physics.Arcade.Body).setSize(46, 112).setOffset(49, 22); this.setMaxVelocity(600, 900);
     this.scarf = s.add.image(x - 12, y - 58, 'azz-scarf').setOrigin(0.12, 0.45).setScale(0.62).setDepth(9.85);
     this.emblem = s.add.image(x + 3, y - 44, 'azz-emblem').setScale(0.62).setTint(skin.emblem).setDepth(10.2);
