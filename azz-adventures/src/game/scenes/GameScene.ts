@@ -1,0 +1,108 @@
+import Phaser from 'phaser';
+import { LEVELS, LevelDef } from '../data/levels';
+import { Azz } from '../entities/Azz';
+import { Enemy } from '../entities/Enemy';
+import { Collectible } from '../entities/Collectible';
+import { addGround, addOneWay } from '../entities/Platform';
+import { InputSystem } from '../systems/InputSystem';
+import { SaveSystem } from '../systems/SaveSystem';
+import { Sfx } from '../systems/AudioSystem';
+import { txt } from '../ui/Menus';
+const TS = 32, GY = 480;
+export class GameScene extends Phaser.Scene {
+  private li = 0; private def!: LevelDef; private player!: Azz; private inp!: InputSystem;
+  private coins = 0; private stars = 0; private enemies: Enemy[] = []; private signs: { x: number; y: number; t: string }[] = [];
+  private respawn = { x: 64, y: 440 }; private done = false; private hills!: Phaser.GameObjects.TileSprite; private clouds: Phaser.GameObjects.Image[] = [];
+  private bubble?: Phaser.GameObjects.Container; private onPauseReq = () => this.doPause(); private onHidden = () => { SaveSystem.save(); this.doPause(); };
+  constructor() { super('Game'); }
+  init(d: { level: number }) { this.li = d?.level ?? 0; this.coins = 0; this.stars = 0; this.enemies = []; this.signs = []; this.done = false; this.clouds = []; this.pendingCoins = []; }
+  create() {
+    const def = (this.def = LEVELS[this.li]); const W = def.width * TS;
+    this.cameras.main.fadeIn(250, 0, 0, 0);
+    const sky = this.add.graphics().setScrollFactor(0).setDepth(-20); sky.fillGradientStyle(def.sky[0], def.sky[0], def.sky[1], def.sky[1], 1).fillRect(0, 0, 960, 540);
+    this.hills = this.add.tileSprite(0, 320, 960, 200, 'hills').setOrigin(0, 0).setScrollFactor(0).setDepth(-19);
+    for (let i = 0; i < 6; i++) this.clouds.push(this.add.image(i * 200, 60 + (i % 3) * 50, 'cloud').setScrollFactor(0.15 + (i % 3) * 0.05).setDepth(-18).setAlpha(0.85));
+    this.physics.world.setBounds(0, 0, W, 800); this.physics.world.setBoundsCollision(true, true, false, false);
+    const solids = this.physics.add.staticGroup();
+    def.ground.forEach(([a, b]) => addGround(this, solids, a * TS, GY, (b - a) * TS, 64));
+    def.platforms.forEach(([x, y, w]) => { addOneWay(this, solids, x * TS, y * TS, w * TS); for (let i = 0; i < w; i++) this.coinAt(x * TS + i * TS + 16, y * TS - 22); });
+    def.coins.forEach(([x, y]) => this.coinAt(x * TS + 16, y * TS + 16));
+    const items = this.physics.add.staticGroup(); const collect = this.add.group();
+    this.itemsRef = { items, collect };
+    // spikes
+    const hazards = this.physics.add.staticGroup();
+    def.spikes.forEach(([x, w]) => { this.add.tileSprite(x * TS, GY - 16, w * TS, 16, 'spike').setOrigin(0, 0).setDepth(2); const z = this.add.zone(x * TS + 4, GY - 12, w * TS - 8, 12).setOrigin(0, 0); this.physics.add.existing(z, true); hazards.add(z); });
+    // checkpoints / goal / signs
+    const flags: Phaser.GameObjects.Image[] = [];
+    def.checkpoints.forEach(x => { const f = this.add.image(x * TS + 16, GY, 'flag').setOrigin(0.5, 1).setDepth(1); this.physics.add.existing(f, true); flags.push(f); });
+    def.signs.forEach(([x, t]) => { this.add.image(x * TS + 16, GY, 'sign').setOrigin(0.5, 1).setDepth(1); this.signs.push({ x: x * TS + 16, y: GY - 32, t }); });
+    const goal = this.add.image(def.goal * TS, GY, 'goal').setOrigin(0.5, 1).setDepth(1); this.physics.add.existing(goal, true);
+    this.tweens.add({ targets: goal, alpha: 0.8, duration: 600, yoyo: true, repeat: -1 });
+    this.spawnItems();
+    // enemies
+    const eg = this.physics.add.group(); def.enemies.forEach(([x, y, r]) => { const e = new Enemy(this, x * TS + 16, y, r); this.enemies.push(e); eg.add(e); });
+    // player
+    this.player = new Azz(this, 2 * TS, GY - 40); this.respawn = { x: 2 * TS, y: GY - 40 };
+    this.inp = new InputSystem(this);
+    this.physics.add.collider(this.player, solids); this.physics.add.collider(eg, solids);
+    this.physics.add.overlap(this.player, this.itemsRef.items, (_p, o) => this.pick(o as Collectible));
+    this.physics.add.overlap(this.player, eg, (_p, e) => this.touchEnemy(e as Enemy));
+    this.physics.add.overlap(this.player, hazards, () => { if (this.player.hurt(this.player.x)) this.afterHit(); });
+    flags.forEach(f => this.physics.add.overlap(this.player, f, () => { if (f.texture.key !== 'flag_on') { f.setTexture('flag_on'); this.respawn = { x: f.x, y: GY - 40 }; Sfx.check(); this.burst(f.x, f.y - 40, 0xffd54a, 12); } }));
+    this.physics.add.overlap(this.player, goal, () => this.win());
+    this.cameras.main.setBounds(0, 0, W, 540).startFollow(this.player, true, 0.1, 0.1, 0, 30).setDeadzone(90, 40);
+    this.input.keyboard!.on('keydown-P', this.onPauseReq); this.input.keyboard!.on('keydown-ESC', this.onPauseReq);
+    this.game.events.on('pause-request', this.onPauseReq); this.game.events.on('hidden', this.onHidden);
+    this.events.once('shutdown', () => { this.game.events.off('pause-request', this.onPauseReq); this.game.events.off('hidden', this.onHidden); this.input.keyboard?.off('keydown-P', this.onPauseReq); this.input.keyboard?.off('keydown-ESC', this.onPauseReq); });
+    this.scene.launch('UI', { level: this.li }); this.emitHud();
+    if (this.signs[0]) this.time.delayedCall(700, () => this.say(this.signs[0].x, this.signs[0].y, this.signs[0].t, 4200));
+    SaveSystem.data.lastLevel = this.li; SaveSystem.save();
+  }
+  private itemsRef!: { items: Phaser.Physics.Arcade.StaticGroup; collect: Phaser.GameObjects.Group };
+  private pendingStars: [number, number][] = [];
+  private coinAt(x: number, y: number) { this.pendingCoins.push([x, y]); }
+  private pendingCoins: [number, number][] = [];
+  private spawnItems() {
+    this.pendingCoins.forEach(([x, y]) => this.itemsRef.items.add(new Collectible(this, x, y, 'coin').setDepth(3)));
+    this.def.stars.forEach(([x, y]) => this.itemsRef.items.add(new Collectible(this, x * TS + 16, y * TS + 16, 'star').setDepth(3)));
+    this.itemsRef.items.refresh();
+  }
+  private pick(o: Collectible) {
+    if (!o.active) return; const k = o.kind; this.burst(o.x, o.y, k === 'coin' ? 0xffd54a : 0xfff176, k === 'coin' ? 6 : 14); o.destroy();
+    if (k === 'coin') { this.coins++; Sfx.coin(); } else { this.stars++; Sfx.star(); this.cameras.main.shake(120, 0.003); }
+    this.emitHud();
+  }
+  private touchEnemy(e: Enemy) {
+    if (e.dead) return; const pb = this.player.body as Phaser.Physics.Arcade.Body;
+    if (pb.velocity.y > 40 && pb.bottom < (e.body as Phaser.Physics.Arcade.Body).center.y + 8) {
+      e.dead = true; (e.body as Phaser.Physics.Arcade.Body).enable = false; this.player.bounce(); Sfx.stomp(); this.burst(e.x, e.y - 10, 0x66bb6a, 10);
+      this.tweens.add({ targets: e, scaleY: 0.1, alpha: 0, duration: 200, onComplete: () => e.destroy() });
+    } else if (this.player.hurt(e.x)) this.afterHit();
+  }
+  private afterHit() { this.cameras.main.shake(150, 0.006); this.emitHud(); if (this.player.hp <= 0) this.lose(); }
+  private burst(x: number, y: number, tint: number, n: number) {
+    const p = this.add.particles(x, y, 'spark', { speed: { min: 50, max: 190 }, lifespan: 450, scale: { start: 1, end: 0 }, tint, quantity: n, emitting: false, gravityY: 300 }).setDepth(20); p.explode(n); this.time.delayedCall(600, () => p.destroy());
+  }
+  private say(x: number, y: number, t: string, ms = 2600) {
+    this.bubble?.destroy(); const tx = txt(this, 0, 0, t, 20, '#2b1d0e', '#fff3d6'); const w = tx.width + 28, h = tx.height + 20;
+    const bg = this.add.rectangle(0, 0, w, h, 0xfff3d6).setStrokeStyle(4, 0x3b2a14); this.bubble = this.add.container(x, y - 40, [bg, tx]).setDepth(50); Sfx.talk();
+    const b = this.bubble; this.time.delayedCall(ms, () => b.destroy());
+  }
+  private emitHud() { this.game.events.emit('hud', this.coins, this.stars, this.player?.hp ?? 3); }
+  private doPause() { if (this.done || this.scene.isPaused()) return; this.scene.pause(); this.scene.launch('Pause', { level: this.li }); }
+  private lose() { if (this.done) return; this.done = true; this.player.frozen = true; this.time.delayedCall(500, () => { this.scene.pause(); this.scene.launch('Victory', { level: this.li, win: false }); }); }
+  private win() {
+    if (this.done) return; this.done = true; this.player.frozen = true; this.player.play2('celebrate'); Sfx.win(); this.burst(this.player.x, this.player.y - 60, 0xffd54a, 30);
+    const sv = SaveSystem.data, id = this.def.id, best = sv.best[id] || { stars: 0, coins: 0 };
+    sv.stars += Math.max(0, this.stars - best.stars); sv.coins += this.coins; sv.best[id] = { stars: Math.max(best.stars, this.stars), coins: Math.max(best.coins, this.coins) };
+    sv.unlocked = Math.max(sv.unlocked, Math.min(LEVELS.length, this.li + 2)); sv.lastLevel = Math.min(LEVELS.length - 1, this.li + 1); SaveSystem.save();
+    this.time.delayedCall(1300, () => { this.scene.pause(); this.scene.launch('Victory', { level: this.li, win: true, coins: this.coins, stars: this.stars, total: this.def.stars.length }); });
+  }
+  update(_t: number, dms: number) {
+    const dt = Math.min(dms / 1000, 0.05); const c = this.inp.read();
+    if (!this.done && c.interactPressed) { const s = this.signs.find(s => Math.abs(s.x - this.player.x) < 90); if (s) this.say(s.x, s.y, s.t); this.player.doAction(0.4); }
+    this.player.tick(c, dt); this.enemies.forEach(e => e.active && e.tick());
+    const sx = this.cameras.main.scrollX; this.hills.tilePositionX = sx * 0.25; this.clouds.forEach((cl, i) => { cl.x = ((i * 200 - sx * (0.15 + (i % 3) * 0.05) - this.time.now * 0.01) % 1160 + 1160) % 1160 - 100; });
+    if (!this.done && this.player.y > 640) { this.player.hp = Math.max(0, this.player.hp - 1); this.emitHud(); Sfx.hurt(); if (this.player.hp <= 0) this.lose(); else { this.player.setPosition(this.respawn.x, this.respawn.y); this.player.setVelocity(0, 0); this.player.invul = 1.5; } }
+  }
+}
