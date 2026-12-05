@@ -16,7 +16,9 @@ export class TouchControls {
       { key: 'right', x: m + 62 * sc + 140 * sc, y: H - m - 62 * sc, r: 58 * sc, arrow: 1, color: 0x38bdf8 },
       { key: 'jump', x: W - m - 66 * sc, y: H - m - 66 * sc, r: 66 * sc, label: 'قفز', color: 0x22c55e },
       { key: 'dash', x: W - m - 66 * sc - 150 * sc, y: H - m - 44 * sc, r: 46 * sc, label: 'اندفاع', color: 0xf97316 },
-      { key: 'interact', x: W - m - 66 * sc - 150 * sc, y: H - m - 44 * sc - 112 * sc, r: 46 * sc, label: 'تفاعل', color: 0xfacc15 },
+      { key: 'interact', x: W - m - 66 * sc - 150 * sc, y: H - m - 44 * sc - 112 * sc, r: 40 * sc, label: 'تفاعل', color: 0xfacc15 },
+      { key: 'shield', x: W - m - 66 * sc, y: H - m - 66 * sc - 150 * sc, r: 42 * sc, label: 'درع', color: 0x06b6d4 },
+      { key: 'slam', x: W - m - 66 * sc - 150 * sc, y: H - m - 44 * sc - 224 * sc, r: 42 * sc, label: 'أرضية', color: 0xa855f7 },
     ];
     this.container = scene.add.container(0, 0).setScrollFactor(0).setDepth(1000).setAlpha(st.touchAlpha).setVisible(this.enabled);
     for (const b of this.btns) {
