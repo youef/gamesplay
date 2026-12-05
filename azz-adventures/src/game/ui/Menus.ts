@@ -8,7 +8,7 @@ export function txt(s: Phaser.Scene, x: number, y: number, t: string, size = 24,
     fontFamily: FONT, fontSize: size + 'px', color, stroke, strokeThickness: Math.max(2, size / 9),
     fontStyle: 'bold', align: 'center', resolution: 2, rtl: true,
     shadow: { offsetX: 0, offsetY: 3, color: '#10243b', blur: 5, fill: true }
-  }).setOrigin(0.5);
+  }).setOrigin(0.5).setDepth(100);
 }
 
 export function panel(s: Phaser.Scene, x: number, y: number, w: number, h: number, fill = 0x102b49, alpha = 0.88) {
@@ -36,7 +36,7 @@ export function button(s: Phaser.Scene, x: number, y: number, w: number, h: numb
   };
   draw(false);
   const t = txt(s, 0, 0, label, Math.min(25, h * 0.43), '#ffffff', '#17314d');
-  c.add([g, t]); c.setSize(w, h).setInteractive({ useHandCursor: true });
+  c.add([g, t]); c.setSize(w, h).setDepth(100).setInteractive({ useHandCursor: true });
   c.on('pointerover', () => { draw(false, true); });
   c.on('pointerout', () => { draw(false); t.y = 0; });
   c.on('pointerdown', () => { draw(true); t.y = 4; });
