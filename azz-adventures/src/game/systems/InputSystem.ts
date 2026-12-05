@@ -21,7 +21,7 @@ export class InputSystem {
     const pad = this.scene.input.gamepad?.getPad(0);
     if (pad) {
       const ax = pad.leftStick.x; if (Math.abs(ax) > 0.3) dir = ax > 0 ? 1 : -1; else if (pad.left) dir = -1; else if (pad.right) dir = 1;
-      jump = jump || pad.A; dash = dash || pad.X || pad.B; inter = inter || pad.Y; shield = shield || pad.leftShoulder; slam = slam || pad.rightShoulder;
+      jump = jump || pad.A; dash = dash || pad.X || pad.B; inter = inter || pad.Y; 
     }
     const c = { dir, jumpHeld: jump, jumpPressed: jump && !this.prev.jump, dashPressed: dash && !this.prev.dash, interactPressed: inter && !this.prev.interact, shieldPressed: shield && !this.prev.shield, slamPressed: slam && !this.prev.slam };
     this.prev = { jump, dash, interact: inter, shield, slam };
