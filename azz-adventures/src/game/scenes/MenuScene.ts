@@ -18,12 +18,12 @@ export class MenuScene extends Phaser.Scene {
     if (data.levels) this.levelSelect();
     else this.mainMenu();
     this.add.text(22, 518, 'AZZ ADVENTURES  •  v1.0', {
-      fontFamily: 'Arial', fontSize: '11px', color: '#d7eaff', alpha: 0.62,
+      fontFamily: 'Arial', fontSize: '11px', color: '#d7eaff',
       letterSpacing: 2
-    }).setOrigin(0, 1).setScrollFactor(0);
+    }).setOrigin(0, 1).setAlpha(0.62).setScrollFactor(0);
     this.add.text(938, 518, 'مغامرة تبدأ بخطوة', {
-      fontFamily: 'Tahoma, Arial', fontSize: '13px', color: '#eaf5ff', alpha: 0.75
-    }).setOrigin(1, 1);
+      fontFamily: 'Tahoma, Arial', fontSize: '13px', color: '#eaf5ff'
+    }).setOrigin(1, 1).setAlpha(0.75);
     this.events.on('update', (_t: number, dt: number) => {
       this.clouds.forEach((c, i) => { c.x += dt * (0.008 + i * 0.001); if (c.x > 1080) c.x = -140; });
     });
