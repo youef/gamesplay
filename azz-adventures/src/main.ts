@@ -16,6 +16,47 @@ const game = new Phaser.Game({
   input: { activePointers: 5, gamepad: true },
   scene: [BootScene, PreloadScene, MenuScene, GameScene, UIScene, PauseScene, VictoryScene],
 });
+// Immersive mobile/PWA behavior. iOS standalone mode already hides Safari chrome;
+// Fullscreen and orientation APIs are best-effort on browsers that support them.
+const isStandalone = () =>
+  window.matchMedia('(display-mode: standalone)').matches ||
+  window.matchMedia('(display-mode: fullscreen)').matches ||
+  (navigator as any).standalone === true;
+
+const enterImmersiveMode = async () => {
+  try {
+    if (!isStandalone() && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch { /* iOS Safari may not expose the Fullscreen API for web pages. */ }
+  try {
+    const orientation = (screen as any).orientation;
+    if (orientation?.lock) await orientation.lock('landscape');
+  } catch { /* iOS controls orientation from device settings / app behavior. */ }
+};
+
+const preventBrowserGestures = (event: Event) => event.preventDefault();
+document.addEventListener('contextmenu', preventBrowserGestures);
+document.addEventListener('copy', preventBrowserGestures);
+document.addEventListener('cut', preventBrowserGestures);
+document.addEventListener('paste', preventBrowserGestures);
+document.addEventListener('selectstart', preventBrowserGestures);
+document.addEventListener('dragstart', preventBrowserGestures);
+document.addEventListener('gesturestart', preventBrowserGestures as EventListener, { passive: false });
+document.addEventListener('gesturechange', preventBrowserGestures as EventListener, { passive: false });
+document.addEventListener('gestureend', preventBrowserGestures as EventListener, { passive: false });
+document.addEventListener('touchmove', event => {
+  if (event.touches.length > 1) event.preventDefault();
+}, { passive: false });
+document.addEventListener('wheel', event => {
+  if (event.ctrlKey || event.metaKey) event.preventDefault();
+}, { passive: false });
+document.addEventListener('keydown', event => {
+  const key = event.key.toLowerCase();
+  if ((event.ctrlKey || event.metaKey) && ['a','c','v','x','+','-','=','0'].includes(key)) event.preventDefault();
+});
+window.addEventListener('pointerdown', () => { void enterImmersiveMode(); }, { once: true, passive: true });
+
 // save when the page goes to the background / closes
 const flush = () => SaveSystem.save();
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
