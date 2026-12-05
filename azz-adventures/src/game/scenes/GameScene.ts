@@ -115,7 +115,8 @@ export class GameScene extends Phaser.Scene {
     });
   }
   private burst(x: number, y: number, tint: number, n: number) {
-    const p = this.add.particles(x, y, 'spark', { speed: { min: 50, max: 190 }, lifespan: 450, scale: { start: 1.25, end: 0 }, tint, quantity: n, emitting: false, gravityY: 300 }).setDepth(20); p.explode(n); this.time.delayedCall(600, () => p.destroy());\n    if (n >= 16) { const ring = this.add.circle(x, y, 13, tint, 0.08).setStrokeStyle(3, tint, 0.9).setDepth(19); this.tweens.add({ targets: ring, scale: 2.8, alpha: 0, duration: 260, onComplete: () => ring.destroy() }); }
+    const p = this.add.particles(x, y, 'spark', { speed: { min: 50, max: 190 }, lifespan: 450, scale: { start: 1.25, end: 0 }, tint, quantity: n, emitting: false, gravityY: 300 }).setDepth(20); p.explode(n); this.time.delayedCall(600, () => p.destroy());
+    if (n >= 16) { const ring = this.add.circle(x, y, 13, tint, 0.08).setStrokeStyle(3, tint, 0.9).setDepth(19); this.tweens.add({ targets: ring, scale: 2.8, alpha: 0, duration: 260, onComplete: () => ring.destroy() }); }
   }
   private say(x: number, y: number, t: string, ms = 2600) {
     this.bubble?.destroy(); const tx = txt(this, 0, 0, t, 20, '#2b1d0e', '#fff3d6'); const w = tx.width + 28, h = tx.height + 20;
