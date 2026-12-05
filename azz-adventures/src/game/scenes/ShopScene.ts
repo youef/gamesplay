@@ -3,11 +3,13 @@ import { txt, button, panel, fade } from '../ui/Menus';
 import { SaveSystem } from '../systems/SaveSystem';
 import { SKINS, SkinDef } from '../data/cosmetics';
 import { Sfx } from '../systems/AudioSystem';
+import { Azz } from '../entities/Azz';
 
 export class ShopScene extends Phaser.Scene {
   constructor() { super('Shop'); }
 
   create() {
+    Azz.anims(this);
     this.cameras.main.fadeIn(220, 4, 14, 28);
     this.add.graphics().fillGradientStyle(0x102b49, 0x1b5272, 0x477f91, 0xc5e6cf, 1).fillRect(0, 0, 960, 540).setDepth(-20);
     this.add.circle(820, 72, 54, 0xffe5a0, 0.78).setDepth(-19);
@@ -38,7 +40,7 @@ export class ShopScene extends Phaser.Scene {
     const status = equipped ? 'مجهز الآن' : owned ? 'مفتوح' : 'السعر: ' + skin.price + ' عملة';
     txt(this, x + 25, y + 13, status, 13, equipped ? '#ffe08a' : '#d9eaff').setDepth(520);
     if (equipped) {
-      button(this, x + 25, y + 40, 126, 28, 'المظهر الحالي', () => {}, 0x527c70);
+      txt(this, x + 25, y + 40, '✓ المظهر الحالي', 14, '#ffe08a').setDepth(520);
     } else if (owned) {
       button(this, x + 25, y + 40, 126, 28, 'تجهيز المظهر', () => {
         SaveSystem.data.equippedSkin = skin.id; SaveSystem.save(); Sfx.unlock(); this.scene.restart();
