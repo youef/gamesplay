@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { Sfx } from '../systems/AudioSystem';
 
-export const FONT = 'Arial, Tahoma, sans-serif';
+export const FONT = 'Cairo, Tahoma, sans-serif';
 
 export function txt(s: Phaser.Scene, x: number, y: number, t: string, size = 24, color = '#ffffff', stroke = '#10243b') {
   const text = s.add.text(x, y, t, {
