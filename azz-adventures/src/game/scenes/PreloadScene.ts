@@ -29,12 +29,39 @@ export class PreloadScene extends Phaser.Scene {
     T('crate', 32, 32, () => { px(0x6d3f1f, 0, 0, 32, 32); px(0xa66a35, 3, 3, 26, 26); px(0x75451f, 5, 5, 22, 22); g.lineStyle(4, 0x4e2d18, 1).strokeRect(2, 2, 28, 28); g.lineStyle(3, 0xd49a55, 1).lineBetween(5, 5, 27, 27).lineBetween(27, 5, 5, 27); px(0xe6b36b, 2, 2, 5, 5); });
     T('pet', 36, 30, () => { px(0x8d5524, 5, 10, 25, 17); px(0x8d5524, 8, 4, 8, 12); px(0x8d5524, 22, 4, 8, 12); px(0xc68642, 8, 12, 21, 13); px(0xf2c078, 12, 17, 14, 8); px(0x3e2723, 12, 14, 3, 4); px(0x3e2723, 24, 14, 3, 4); px(0xffffff, 13, 14, 1, 1); px(0xffffff, 25, 14, 1, 1); px(0x3e2723, 18, 21, 5, 3); px(0x8d5524, 0, 16, 9, 5); px(0xc68642, 0, 13, 5, 4); px(0x5d351c, 8, 25, 6, 4); px(0x5d351c, 24, 25, 6, 4); });
     T('treasure', 30, 26, () => { px(0x5d351c, 2, 10, 26, 15); px(0x9a5b22, 3, 8, 24, 14); px(0xe5a52e, 4, 9, 22, 12); px(0xffd54f, 6, 11, 18, 8); px(0x8d4b20, 2, 7, 26, 4); px(0x8d4b20, 2, 18, 26, 4); px(0xffee58, 13, 11, 4, 8); px(0x8d4b20, 14, 12, 2, 5); px(0xfff3b0, 7, 11, 4, 2); });
-    T('cloud', 120, 48, () => { px(0xffffff, 10, 20, 100, 20); px(0xffffff, 24, 10, 36, 20); px(0xffffff, 56, 4, 40, 28); px(0xdff3ff, 10, 36, 100, 4); });
+    T('cloud', 120, 48, () => {
+      g.fillStyle(0xffffff, 0.78).fillEllipse(58, 28, 108, 28);
+      g.fillStyle(0xffffff, 0.9).fillEllipse(39, 22, 48, 31);
+      g.fillStyle(0xffffff, 0.94).fillEllipse(68, 15, 50, 37);
+      g.fillStyle(0xe8f6ff, 0.85).fillEllipse(91, 25, 45, 26);
+      g.fillStyle(0xffffff, 0.45).fillEllipse(61, 36, 82, 9);
+    });
     T('hills', 512, 200, () => { for (let x = 0; x < 512; x++) { const h = 70 + 34 * Math.sin(x * 2 * Math.PI / 512) + 16 * Math.sin(x * 4 * Math.PI / 512 + 1); px(0x8fd18b, x, 200 - h - 40, 1, h + 40); px(0x6fbf73, x, 200 - h * 0.5 - 20, 1, h * 0.5 + 20); } });
-    T('far-mountains', 512, 250, () => {
-      g.fillGradientStyle(0x9dc9f5, 0x9dc9f5, 0x6e91c9, 0x6e91c9, 0.9).fillRect(0, 0, 512, 250);
-      g.fillStyle(0x8299c8, 0.85).fillPoints([new Phaser.Math.Vector2(0, 190), new Phaser.Math.Vector2(72, 78), new Phaser.Math.Vector2(145, 172), new Phaser.Math.Vector2(238, 45), new Phaser.Math.Vector2(330, 175), new Phaser.Math.Vector2(420, 82), new Phaser.Math.Vector2(512, 190), new Phaser.Math.Vector2(512, 250), new Phaser.Math.Vector2(0, 250)], true);
-      g.fillStyle(0xc5d8f2, 0.8).fillPoints([new Phaser.Math.Vector2(45, 120), new Phaser.Math.Vector2(72, 78), new Phaser.Math.Vector2(99, 120), new Phaser.Math.Vector2(238, 45), new Phaser.Math.Vector2(273, 104), new Phaser.Math.Vector2(238, 85), new Phaser.Math.Vector2(208, 111), new Phaser.Math.Vector2(420, 82), new Phaser.Math.Vector2(452, 122), new Phaser.Math.Vector2(420, 105), new Phaser.Math.Vector2(390, 126)], true);
+    // Transparent mountain silhouettes so the level's own sky gradient remains visible.
+    T('far-mountains', 512, 265, () => {
+      g.fillStyle(0x7189ad, 0.48).fillPoints([
+        new Phaser.Math.Vector2(0, 205), new Phaser.Math.Vector2(58, 112), new Phaser.Math.Vector2(116, 182),
+        new Phaser.Math.Vector2(206, 62), new Phaser.Math.Vector2(296, 188), new Phaser.Math.Vector2(382, 92),
+        new Phaser.Math.Vector2(455, 178), new Phaser.Math.Vector2(512, 130), new Phaser.Math.Vector2(512, 265),
+        new Phaser.Math.Vector2(0, 265)
+      ], true);
+      g.fillStyle(0x879fbe, 0.62).fillPoints([
+        new Phaser.Math.Vector2(0, 224), new Phaser.Math.Vector2(58, 112), new Phaser.Math.Vector2(116, 182),
+        new Phaser.Math.Vector2(206, 62), new Phaser.Math.Vector2(296, 188), new Phaser.Math.Vector2(382, 92),
+        new Phaser.Math.Vector2(455, 178), new Phaser.Math.Vector2(512, 130), new Phaser.Math.Vector2(512, 265),
+        new Phaser.Math.Vector2(0, 265)
+      ], true);
+      g.fillStyle(0xeaf3fb, 0.78).fillPoints([
+        new Phaser.Math.Vector2(35, 153), new Phaser.Math.Vector2(58, 112), new Phaser.Math.Vector2(82, 145),
+        new Phaser.Math.Vector2(206, 62), new Phaser.Math.Vector2(240, 108), new Phaser.Math.Vector2(206, 91),
+        new Phaser.Math.Vector2(178, 112), new Phaser.Math.Vector2(382, 92), new Phaser.Math.Vector2(412, 127),
+        new Phaser.Math.Vector2(382, 111), new Phaser.Math.Vector2(354, 132)
+      ], true);
+      g.fillStyle(0x526f98, 0.28).fillPoints([
+        new Phaser.Math.Vector2(0, 240), new Phaser.Math.Vector2(130, 178), new Phaser.Math.Vector2(220, 230),
+        new Phaser.Math.Vector2(340, 164), new Phaser.Math.Vector2(512, 230), new Phaser.Math.Vector2(512, 265),
+        new Phaser.Math.Vector2(0, 265)
+      ], true);
     });
     T('anime-forest', 512, 190, () => {
       g.fillGradientStyle(0x8fc9b0, 0x8fc9b0, 0x397d70, 0x397d70, 0.92).fillRect(0, 0, 512, 190);
