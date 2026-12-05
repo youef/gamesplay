@@ -1,19 +1,19 @@
 import Phaser from 'phaser';
 import { touch } from '../systems/InputSystem';
 import { SaveSystem } from '../systems/SaveSystem';
+import { createSvgIcon, SVG_ICONS } from './SvgIcon';
 
 type TouchKey = keyof typeof touch;
 interface Btn {
   key: TouchKey; x: number; y: number; r: number; radius: number;
-  icon: string; label: string; color: number;
+  icon: string; label: string; color: number; iconImage?: Phaser.GameObjects.Image;
   g?: Phaser.GameObjects.Graphics;
-  iconText?: Phaser.GameObjects.Text;
   caption?: Phaser.GameObjects.Text;
 }
-const ICON_FONT = '"Font Awesome 6 Free"';
 const ICONS: Record<TouchKey, string> = {
-  left: '\uf053', right: '\uf054', jump: '\uf062', dash: '\uf0e7',
-  interact: '\uf25a', shield: '\uf3ed', slam: '\uf06d'
+  left: SVG_ICONS.left, right: SVG_ICONS.right, jump: SVG_ICONS.jump,
+  dash: SVG_ICONS.dash, interact: SVG_ICONS.interact,
+  shield: SVG_ICONS.shield, slam: SVG_ICONS.slam
 };
 
 export class TouchControls {
@@ -46,23 +46,17 @@ export class TouchControls {
     for (const b of this.btns) {
       b.g = scene.add.graphics();
       this.container.add(b.g);
-      b.iconText = scene.add.text(0,0,b.icon,{
-        fontFamily:ICON_FONT,fontSize:'29px',fontStyle:'bold',color:'#fff',
-        stroke:'#10243b',strokeThickness:2,resolution:3
-      }).setOrigin(0.5);
+      b.iconImage = createSvgIcon(scene, 'touch-icon-' + b.key, b.icon, 34);
+      this.container.add(b.iconImage);
       b.caption = scene.add.text(0,0,b.label,{
         fontFamily:'Cairo, Tahoma, sans-serif',fontSize:'11px',fontStyle:'bold',
         color:'#f5fbff',stroke:'#10243b',strokeThickness:3,resolution:2
       }).setOrigin(0.5);
-      this.container.add([b.iconText,b.caption]);
+      this.container.add(b.caption);
     }
 
     this.layout();
-    if (typeof document !== 'undefined') {
-      void document.fonts.load('900 28px "Font Awesome 6 Free"').then(() => {
-        this.btns.forEach(b => b.iconText?.setText(b.icon));
-      }).catch(() => {});
-    }
+
 
     scene.scale.on('resize',this.layout,this);
     scene.events.once('shutdown',() => {
@@ -102,7 +96,7 @@ export class TouchControls {
       b.y = y;
       b.r = b.radius*s;
       this.draw(b,!!touch[b.key]);
-      b.iconText?.setPosition(x,y-5*s).setFontSize(Math.max(19,Math.round(b.r*.70)));
+      b.iconImage?.setPosition(x,y-5*s).setDisplaySize(Math.max(20,b.r*.72),Math.max(20,b.r*.72));
       b.caption?.setPosition(x,y+b.r*.55).setFontSize(Math.max(9,Math.round(10*s)));
     }
   };
@@ -146,11 +140,9 @@ export class TouchControls {
       if (touch[b.key] !== pressed) {
         touch[b.key] = pressed;
         this.draw(b,pressed);
-        b.iconText?.setScale(pressed?0.88:1);
-        if (pressed && b.iconText) {
-          this.scene.tweens.add({
-            targets:b.iconText,scale:1,duration:115,ease:'Back.Out'
-          });
+        if (b.iconImage) {
+          b.iconImage.setScale(pressed?.88:1);
+          if (pressed) this.scene.tweens.add({targets:b.iconImage,scale:1,duration:115,ease:'Back.Out'});
         }
       }
     }
