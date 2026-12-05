@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -41,6 +41,17 @@ jobs:
       - name: Build game
         working-directory: azz-adventures
         run: npm run build
+      - name: Publish built game at repository root for branch-based Pages
+        working-directory: azz-adventures
+        run: |
+          cp -a dist/. ../
+          git -C .. config user.name "github-actions[bot]"
+          git -C .. config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C .. add -A
+          if ! git -C .. diff --cached --quiet; then
+            git -C .. commit -m "Publish Azz Adventures build at site root"
+            git -C .. push
+          fi
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload game build
