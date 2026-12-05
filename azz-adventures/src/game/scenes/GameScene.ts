@@ -12,7 +12,7 @@ const TS = 32, GY = 480;
 export class GameScene extends Phaser.Scene {
   private li = 0; private def!: LevelDef; private player!: Azz; private inp!: InputSystem;
   private coins = 0; private stars = 0; private enemies: Enemy[] = []; private breakables!: Phaser.Physics.Arcade.StaticGroup; private treasures!: Phaser.Physics.Arcade.StaticGroup; private treasureChests: Phaser.GameObjects.Image[] = []; private pet!: Phaser.GameObjects.Image; private petSignal!: Phaser.GameObjects.Text; private signs: { x: number; y: number; t: string }[] = [];
-  private respawn = { x: 64, y: 440 }; private done = false; private hills!: Phaser.GameObjects.TileSprite; private clouds: Phaser.GameObjects.Image[] = [];
+  private respawn = { x: 64, y: 440 }; private done = false; private fireTrailAt = 0; private hills!: Phaser.GameObjects.TileSprite; private clouds: Phaser.GameObjects.Image[] = [];
   private bubble?: Phaser.GameObjects.Container; private onPauseReq = () => this.doPause(); private onHidden = () => { SaveSystem.save(); this.doPause(); };
   constructor() { super('Game'); }
   init(d: { level: number }) { this.li = d?.level ?? 0; this.coins = 0; this.stars = 0; this.enemies = []; this.signs = []; this.treasureChests = []; this.done = false; this.clouds = []; this.pendingCoins = []; }
@@ -53,8 +53,11 @@ export class GameScene extends Phaser.Scene {
     treasureTiles.forEach(tile => { const chest = this.treasures.create(tile * TS + 16, GY - 2, 'treasure') as Phaser.GameObjects.Image; chest.setOrigin(0.5, 1).setDepth(3).setVisible(false); const body = chest.body as Phaser.Physics.Arcade.StaticBody; body.enable = false; this.treasureChests.push(chest); });
     this.inp = new InputSystem(this);
     this.physics.add.collider(this.player, solids); this.physics.add.collider(this.player, this.breakables); this.physics.add.collider(eg, solids);
-    this.player.on('fire-dash', () => this.burst(this.player.x, this.player.y - 28, 0xff6d00, 16));
-    this.player.on('ground-pound', () => this.breakNearbyCrates());
+    this.player.on('fire-dash', () => { this.burst(this.player.x, this.player.y - 28, 0xff6d00, 20); this.breakNearbyCrates(82, 0xff7a18); this.fireTrailAt = 0; });
+    this.player.on('triple-jump', () => { this.burst(this.player.x, this.player.y - 35, 0x8be9ff, 18); this.cameras.main.shake(90, 0.002); });
+    this.player.on('shield-on', () => this.burst(this.player.x, this.player.y - 35, 0x8be9ff, 12));
+    this.player.on('shield-break', () => { this.burst(this.player.x, this.player.y - 35, 0x8be9ff, 24); this.cameras.main.shake(120, 0.003); });
+    this.player.on('ground-pound', () => { this.breakNearbyCrates(145, 0xc58a4b); this.shockwaveEnemies(); });
     this.physics.add.overlap(this.player, this.itemsRef.items, (_p, o) => this.pick(o as Collectible));
     this.physics.add.overlap(this.player, this.treasures, (_p, o) => this.collectTreasure(o as Phaser.GameObjects.Image));
     this.physics.add.overlap(this.player, eg, (_p, e) => this.touchEnemy(e as Enemy));
@@ -98,10 +101,18 @@ export class GameScene extends Phaser.Scene {
     } else if (this.player.hurt(e.x)) this.afterHit();
   }
   private afterHit() { this.cameras.main.shake(150, 0.006); this.emitHud(); if (this.player.hp <= 0) this.lose(); }
-  private breakNearbyCrates() {
-    this.cameras.main.shake(180, 0.008); this.burst(this.player.x, this.player.y, 0xc58a4b, 22);
-    const nearby = this.breakables.getChildren().filter(o => o.active && Phaser.Math.Distance.Between(this.player.x, this.player.y, (o as Phaser.GameObjects.Sprite).x, (o as Phaser.GameObjects.Sprite).y) < 125);
+  private breakNearbyCrates(radius = 125, tint = 0xc58a4b) {
+    this.cameras.main.shake(180, 0.008); this.burst(this.player.x, this.player.y, tint, 22);
+    const nearby = this.breakables.getChildren().filter(o => o.active && Phaser.Math.Distance.Between(this.player.x, this.player.y, (o as Phaser.GameObjects.Sprite).x, (o as Phaser.GameObjects.Sprite).y) < radius);
     nearby.forEach(o => { const crate = o as Phaser.GameObjects.Sprite; this.breakables.remove(crate, true, true); this.burst(crate.x, crate.y, 0xffc078, 12); Sfx.stomp(); });
+  }
+  private shockwaveEnemies() {
+    this.burst(this.player.x, this.player.y - 8, 0xb58cff, 30);
+    this.enemies.forEach(e => {
+      if (!e.active || e.dead || Math.abs(e.x - this.player.x) > 150 || Math.abs(e.y - this.player.y) > 105) return;
+      e.dead = true; (e.body as Phaser.Physics.Arcade.Body).enable = false; this.burst(e.x, e.y, 0xb58cff, 16); Sfx.stomp();
+      this.tweens.add({ targets: e, scale: 0, alpha: 0, duration: 220, onComplete: () => e.destroy() });
+    });
   }
   private burst(x: number, y: number, tint: number, n: number) {
     const p = this.add.particles(x, y, 'spark', { speed: { min: 50, max: 190 }, lifespan: 450, scale: { start: 1, end: 0 }, tint, quantity: n, emitting: false, gravityY: 300 }).setDepth(20); p.explode(n); this.time.delayedCall(600, () => p.destroy());
@@ -125,6 +136,7 @@ export class GameScene extends Phaser.Scene {
     const dt = Math.min(dms / 1000, 0.05); const c = this.inp.read();
     if (!this.done && c.interactPressed) { const s = this.signs.find(s => Math.abs(s.x - this.player.x) < 90); if (s) this.say(s.x, s.y, s.t); this.player.doAction(0.4); }
     this.player.tick(c, dt); this.enemies.forEach(e => e.active && e.tick());
+    if (this.player.isFireDashing && this.time.now >= this.fireTrailAt) { this.fireTrailAt = this.time.now + 65; this.burst(this.player.x - this.player.face * 24, this.player.y - 24, 0xff6d00, 5); }
     const petX = this.player.x - (this.player.face || 1) * 34, petY = this.player.y - 3;
     this.pet.x = Phaser.Math.Linear(this.pet.x, petX, Math.min(1, dt * 7)); this.pet.y = Phaser.Math.Linear(this.pet.y, petY, Math.min(1, dt * 7)); this.pet.setFlipX(this.player.face < 0);
     this.treasureChests.forEach(chest => { if (!chest.active || chest.visible) return; if (Phaser.Math.Distance.Between(this.pet.x, this.pet.y, chest.x, chest.y) < 175) { chest.setVisible(true); (chest.body as Phaser.Physics.Arcade.StaticBody).enable = true; (chest.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject(); this.burst(chest.x, chest.y - 10, 0xffd54a, 12); this.tweens.add({ targets: chest, scale: 1.12, duration: 180, yoyo: true }); } });
