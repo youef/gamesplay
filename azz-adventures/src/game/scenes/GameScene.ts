@@ -19,11 +19,27 @@ export class GameScene extends Phaser.Scene {
   create() {
     const def = (this.def = LEVELS[this.li]); const W = def.width * TS;
     this.cameras.main.fadeIn(250, 0, 0, 0);
-    const sky = this.add.graphics().setScrollFactor(0).setDepth(-20); sky.fillGradientStyle(def.sky[0], def.sky[0], def.sky[1], def.sky[1], 1).fillRect(0, 0, 960, 540);
-    this.farMountains = this.add.tileSprite(0, 120, 960, 250, 'far-mountains').setOrigin(0, 0).setScrollFactor(0).setDepth(-19.8);
-    this.hills = this.add.tileSprite(0, 320, 960, 200, 'hills').setOrigin(0, 0).setScrollFactor(0).setDepth(-19.4);
+    // A clean layered sky: gradient, soft sunlight, distant peaks, haze and rolling hills.
+    const sky = this.add.graphics().setScrollFactor(0).setDepth(-21);
+    sky.fillGradientStyle(def.sky[0], def.sky[0], def.sky[1], def.sky[1], 1).fillRect(0, 0, 960, 540);
+    const sunGlow = this.add.graphics().setScrollFactor(0).setDepth(-20.5);
+    sunGlow.fillStyle(0xfff2c2, 0.08).fillCircle(780, 108, 100);
+    sunGlow.fillStyle(0xfff5d6, 0.12).fillCircle(780, 108, 68);
+    sunGlow.fillStyle(0xfff8df, 0.92).fillCircle(780, 108, 34);
+    sunGlow.fillStyle(0xffffff, 0.38).fillCircle(768, 96, 10);
+    this.farMountains = this.add.tileSprite(0, 105, 960, 265, 'far-mountains').setOrigin(0, 0).setScrollFactor(0).setDepth(-20);
+    const haze = this.add.graphics().setScrollFactor(0).setDepth(-19.6);
+    haze.fillGradientStyle(def.sky[1], def.sky[1], 0xe8f4e8, 0xe8f4e8, 0.32).fillRect(0, 260, 960, 190);
+    this.hills = this.add.tileSprite(0, 320, 960, 200, 'hills').setOrigin(0, 0).setScrollFactor(0).setDepth(-19.2);
     this.forestLayer = this.add.tileSprite(0, 290, 960, 190, 'anime-forest').setOrigin(0, 0).setScrollFactor(0).setDepth(-18.8);
-    for (let i = 0; i < 6; i++) this.clouds.push(this.add.image(i * 200, 60 + (i % 3) * 50, 'cloud').setScrollFactor(0.15 + (i % 3) * 0.05).setDepth(-18).setAlpha(0.85));
+    // Clouds live in screen space and drift gently; no double camera offset or jitter.
+    for (let i = 0; i < 7; i++) {
+      const cloud = this.add.image(35 + i * 165, 55 + (i % 3) * 48, 'soft-cloud')
+        .setScrollFactor(0).setDepth(-18).setAlpha(0.48 + (i % 3) * 0.1)
+        .setScale(0.62 + (i % 2) * 0.18);
+      cloud.setData('drift', 7 + (i % 3) * 3);
+      this.clouds.push(cloud);
+    }
     const worldTints = [
       { mountains: 0xffffff, hills: 0xffffff, forest: 0xffffff },
       { mountains: 0xffd9b1, hills: 0xf4c17d, forest: 0xd8b17d },
@@ -182,7 +198,14 @@ export class GameScene extends Phaser.Scene {
     if (enemyNearby) this.petSignal.setText('!').setColor('#ff4b4b').setVisible(true);
     else if (treasureNearby) this.petSignal.setText('★').setColor('#ffe45c').setVisible(true);
     else this.petSignal.setVisible(false);
-    const sx = this.cameras.main.scrollX; this.farMountains.tilePositionX = sx * 0.10; this.hills.tilePositionX = sx * 0.25; this.forestLayer.tilePositionX = sx * 0.42; this.clouds.forEach((cl, i) => { cl.x = ((i * 200 - sx * (0.12 + (i % 3) * 0.045) - this.time.now * 0.012) % 1160 + 1160) % 1160 - 100; });
+    const sx = this.cameras.main.scrollX;
+    this.farMountains.tilePositionX = sx * 0.055;
+    this.hills.tilePositionX = sx * 0.16;
+    this.forestLayer.tilePositionX = sx * 0.32;
+    this.clouds.forEach(cl => {
+      cl.x += dt * (cl.getData('drift') as number);
+      if (cl.x > 1080) cl.x = -150;
+    });
     if (!this.done && this.player.y > 640) { this.player.hp = Math.max(0, this.player.hp - 1); this.emitHud(); Sfx.hurt(); if (this.player.hp <= 0) this.lose(); else { this.player.setPosition(this.respawn.x, this.respawn.y); this.player.setVelocity(0, 0); this.player.invul = 1.5; } }
   }
 }
