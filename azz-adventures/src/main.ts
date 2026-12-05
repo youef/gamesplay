@@ -9,6 +9,7 @@ import { PauseScene } from './game/scenes/PauseScene';
 import { VictoryScene } from './game/scenes/VictoryScene';
 import { SaveSystem } from './game/systems/SaveSystem';
 import { ShopScene } from './game/scenes/ShopScene';
+import { ThreeWorld } from './game/three/ThreeWorld';
 
 const game = new Phaser.Game({
   // Canvas renderer avoids WebGL-specific text texture issues on some mobile browsers.
@@ -20,6 +21,7 @@ const game = new Phaser.Game({
   input: { activePointers: 5, gamepad: true },
   scene: [BootScene, PreloadScene, MenuScene, ShopScene, GameScene, UIScene, PauseScene, VictoryScene],
 });
+void ThreeWorld.attach(game);
 const isStandalone = () =>
   window.matchMedia('(display-mode: standalone)').matches ||
   window.matchMedia('(display-mode: fullscreen)').matches ||
