@@ -7,7 +7,7 @@ const A: Record<string, { f: number[]; r: number; loop?: boolean }> = {
   eat: { f: [10], r: 1 }, wave: { f: [2, 0], r: 4, loop: true }, celebrate: { f: [28, 2], r: 5, loop: true }, hurt: { f: [6], r: 1 }, interact: { f: [30], r: 1 },
 };
 export class Azz extends Phaser.Physics.Arcade.Sprite {
-  hp = 3; invul = 0; stun = 0; private coyote = 0; private buf = 0; private jumps = 0; private dashT = 0; private dashCd = 0; private shieldT = 0; private shieldCd = 0; private shielded = false; private groundPound = false; private idleT = 0; private landT = 0; private wasAir = false; private act = 0; face = 1; frozen = false;
+  hp = 3; invul = 0; stun = 0; private coyote = 0; private buf = 0; private jumps = 0; private dashT = 0; private dashCd = 0; private shieldT = 0; private shieldCd = 0; private shielded = false; private groundPound = false; private idleT = 0; private landT = 0; private wasAir = false; private act = 0; private visualClock = 0; face = 1; frozen = false;
   get isFireDashing() { return this.dashT > 0; }
   get hasShield() { return this.shielded; }
   get isGroundPounding() { return this.groundPound; }
@@ -26,7 +26,7 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
   hurt(fromX: number): boolean {
     if (this.invul > 0 || this.dashT > 0) return false;
     if (this.shielded) { this.shielded = false; this.shieldT = 0; this.invul = 0.9; this.clearTint(); Sfx.dash(); this.emit('shield-break'); return false; }
-    this.hp--; this.invul = 1.3; this.stun = 0.35; Sfx.hurt();
+    this.hp--; this.invul = 1.3; this.stun = 0.35; this.setTint(0xff8a78); Sfx.hurt();
     this.setVelocity(this.x < fromX ? -220 : 220, -300); this.dashT = 0; (this.body as Phaser.Physics.Arcade.Body).allowGravity = true; return true;
   }
   bounce() { this.setVelocityY(-420); this.jumps = 1; }
@@ -38,15 +38,15 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
     this.shieldT = Math.max(0, this.shieldT - dt);
     if (this.shielded && this.shieldT <= 0) { this.shielded = false; this.clearTint(); }
     if (this.frozen) { this.setVelocityX(0); return; }
-    if (this.stun > 0) { this.stun -= dt; this.play2('hurt'); return; }
-    if (ground) { this.coyote = 0.1; this.jumps = 0; if (landed) { this.landT = 0.1; if (this.groundPound) { this.groundPound = false; this.emit('ground-pound'); } } } else this.coyote -= dt;
+    if (this.stun > 0) { this.stun -= dt; this.play2('hurt'); if (this.stun <= 0 && !this.shielded) this.clearTint(); this.setScale(0.62 * 0.92, 0.62 * 1.08); return; }
+    if (ground) { this.coyote = 0.1; this.jumps = 0; if (landed) { this.landT = 0.17; if (this.groundPound) { this.groundPound = false; this.emit('ground-pound'); } } } else this.coyote -= dt;
     this.wasAir = !ground; this.landT -= dt;
     this.buf = c.jumpPressed ? 0.12 : this.buf - dt;
     if (c.dir) this.face = c.dir;
     if (c.shieldPressed && this.shieldCd <= 0 && !this.shielded) { this.shielded = true; this.shieldT = 5; this.shieldCd = 7; this.setTint(0x8be9ff); this.emit('shield-on'); }
     if (c.slamPressed && !ground && !this.groundPound) { this.groundPound = true; this.dashT = 0; b.allowGravity = true; this.setVelocityX(0); this.setVelocityY(780); }
-    if (c.dashPressed && this.dashCd <= 0 && !this.groundPound) { this.dashT = 0.26; this.dashCd = 1.05; b.allowGravity = false; this.setVelocityY(0); this.setVelocityX(this.face * 620); this.invul = Math.max(this.invul, 0.28); Sfx.dash(); this.emit('fire-dash'); }
-    if (this.dashT > 0) { this.dashT -= dt; this.setVelocityX(this.face * 620); if (this.dashT <= 0) { b.allowGravity = true; this.emit('fire-dash-end'); } }
+    if (c.dashPressed && this.dashCd <= 0 && !this.groundPound) { this.dashT = 0.26; this.dashCd = 1.05; if (!this.shielded) this.setTint(0xffa13b); b.allowGravity = false; this.setVelocityY(0); this.setVelocityX(this.face * 620); this.invul = Math.max(this.invul, 0.28); Sfx.dash(); this.emit('fire-dash'); }
+    if (this.dashT > 0) { this.dashT -= dt; this.setVelocityX(this.face * 620); if (this.dashT <= 0) { b.allowGravity = true; if (!this.shielded) this.clearTint(); this.emit('fire-dash-end'); } }
     else {
       const run = Math.abs(b.velocity.x) > 150; const target = c.dir * 230; const acc = ground ? 1900 : 1100;
       const vx = b.velocity.x; const dv = target - vx; this.setVelocityX(vx + Math.sign(dv) * Math.min(Math.abs(dv), acc * dt)); void run;
@@ -63,5 +63,23 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
     else if (this.landT > 0) this.play2('land');
     else if (c.dir) this.play2(Math.abs(b.velocity.x) > 200 ? 'run' : 'walk');
     else this.play2(this.idleT > 9 ? 'sleep' : this.idleT > 5 ? 'sit' : 'idle');
+
+    // Expressive squash-and-stretch makes the existing pixel-art hero feel alive.
+    this.visualClock += dt;
+    let sx = 1, sy = 1;
+    if (this.dashT > 0) { sx = 1.28; sy = 0.78; }
+    else if (this.groundPound) { sx = 0.82; sy = 1.24; }
+    else if (!ground && b.velocity.y < -80) { sx = 0.88; sy = 1.16; }
+    else if (!ground && b.velocity.y > 100) { sx = 1.08; sy = 0.91; }
+    else if (this.landT > 0) { sx = 1.18; sy = 0.82; }
+    else if (ground && c.dir) {
+      const bounce = Math.abs(Math.sin(this.visualClock * (Math.abs(b.velocity.x) > 200 ? 17 : 12))) * 0.055;
+      sx = 1 - bounce * 0.45; sy = 1 + bounce;
+    } else if (ground) {
+      const breath = Math.sin(this.visualClock * 3.2) * 0.018;
+      sx = 1 - breath; sy = 1 + breath;
+    }
+    this.setScale(0.62 * Phaser.Math.Linear(this.scaleX / 0.62, sx, Math.min(1, dt * 13)),
+      0.62 * Phaser.Math.Linear(this.scaleY / 0.62, sy, Math.min(1, dt * 13)));
   }
 }
