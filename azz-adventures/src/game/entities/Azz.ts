@@ -42,7 +42,7 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
       else if (c.jumpPressed && !ground && this.jumps < 2 && this.coyote <= 0) { this.setVelocityY(-520); this.jumps = 2; Sfx.jump2(); this.emit('djump'); }
       if (!c.jumpHeld && b.velocity.y < -200) this.setVelocityY(-200);
     }
-    this.setFlipX(this.face < 0);
+    this.setFlipX(this.face > 0);
     const idle = ground && !c.dir && this.dashT <= 0;
     this.idleT = idle && this.act <= 0 ? this.idleT + dt : 0;
     if (this.act > 0 && idle) this.play2('interact');
