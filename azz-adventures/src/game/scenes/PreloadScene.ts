@@ -31,8 +31,46 @@ export class PreloadScene extends Phaser.Scene {
     T('treasure', 30, 26, () => { px(0x5d351c, 2, 10, 26, 15); px(0x9a5b22, 3, 8, 24, 14); px(0xe5a52e, 4, 9, 22, 12); px(0xffd54f, 6, 11, 18, 8); px(0x8d4b20, 2, 7, 26, 4); px(0x8d4b20, 2, 18, 26, 4); px(0xffee58, 13, 11, 4, 8); px(0x8d4b20, 14, 12, 2, 5); px(0xfff3b0, 7, 11, 4, 2); });
     T('cloud', 120, 48, () => { px(0xffffff, 10, 20, 100, 20); px(0xffffff, 24, 10, 36, 20); px(0xffffff, 56, 4, 40, 28); px(0xdff3ff, 10, 36, 100, 4); });
     T('hills', 512, 200, () => { for (let x = 0; x < 512; x++) { const h = 70 + 34 * Math.sin(x * 2 * Math.PI / 512) + 16 * Math.sin(x * 4 * Math.PI / 512 + 1); px(0x8fd18b, x, 200 - h - 40, 1, h + 40); px(0x6fbf73, x, 200 - h * 0.5 - 20, 1, h * 0.5 + 20); } });
+    T('far-mountains', 512, 250, () => {
+      g.fillGradientStyle(0x9dc9f5, 0x9dc9f5, 0x6e91c9, 0x6e91c9, 0.9).fillRect(0, 0, 512, 250);
+      g.fillStyle(0x8299c8, 0.85).fillPoints([new Phaser.Math.Vector2(0, 190), new Phaser.Math.Vector2(72, 78), new Phaser.Math.Vector2(145, 172), new Phaser.Math.Vector2(238, 45), new Phaser.Math.Vector2(330, 175), new Phaser.Math.Vector2(420, 82), new Phaser.Math.Vector2(512, 190), new Phaser.Math.Vector2(512, 250), new Phaser.Math.Vector2(0, 250)], true);
+      g.fillStyle(0xc5d8f2, 0.8).fillPoints([new Phaser.Math.Vector2(45, 120), new Phaser.Math.Vector2(72, 78), new Phaser.Math.Vector2(99, 120), new Phaser.Math.Vector2(238, 45), new Phaser.Math.Vector2(273, 104), new Phaser.Math.Vector2(238, 85), new Phaser.Math.Vector2(208, 111), new Phaser.Math.Vector2(420, 82), new Phaser.Math.Vector2(452, 122), new Phaser.Math.Vector2(420, 105), new Phaser.Math.Vector2(390, 126)], true);
+    });
+    T('anime-forest', 512, 190, () => {
+      g.fillGradientStyle(0x8fc9b0, 0x8fc9b0, 0x397d70, 0x397d70, 0.92).fillRect(0, 0, 512, 190);
+      for (let i = 0; i < 18; i++) {
+        const x = i * 31 - 12, h = 54 + (i * 37 % 82), w = 25 + (i * 13 % 20);
+        g.fillStyle(i % 2 ? 0x397d70 : 0x4c987d, 0.95).fillPoints([new Phaser.Math.Vector2(x + w / 2, 190 - h), new Phaser.Math.Vector2(x + w, 190), new Phaser.Math.Vector2(x, 190)], true);
+        g.fillStyle(0xb5dfb6, 0.22).fillTriangle(x + w / 2, 190 - h, x + w / 2 + 5, 190 - h + 22, x + w / 2 - 4, 190 - h + 22);
+      }
+    });
+    T('soft-cloud', 150, 64, () => {
+      g.fillStyle(0xffffff, 0.5).fillEllipse(75, 40, 132, 34);
+      g.fillStyle(0xffffff, 0.72).fillEllipse(54, 31, 62, 42);
+      g.fillStyle(0xffffff, 0.82).fillEllipse(88, 24, 70, 48);
+      g.fillStyle(0xe8f5ff, 0.75).fillEllipse(112, 37, 54, 30);
+      g.fillStyle(0xffffff, 0.45).fillEllipse(76, 48, 108, 12);
+    });
+    T('boss', 72, 62, () => {
+      g.fillStyle(0x271c55, 0.22).fillEllipse(36, 58, 62, 8);
+      g.fillStyle(0x39276f, 1).fillEllipse(36, 36, 58, 48);
+      g.fillStyle(0x6d4ac0, 1).fillEllipse(36, 30, 49, 39);
+      g.fillStyle(0x9d7be8, 0.9).fillEllipse(27, 21, 24, 13);
+      g.fillStyle(0x51328f, 1).fillTriangle(12, 22, 8, 2, 27, 17);
+      g.fillStyle(0x51328f, 1).fillTriangle(60, 22, 64, 2, 45, 17);
+      g.fillStyle(0xffdf8c, 1).fillEllipse(24, 33, 15, 18);
+      g.fillStyle(0xffdf8c, 1).fillEllipse(48, 33, 15, 18);
+      g.fillStyle(0x4b214f, 1).fillEllipse(25, 34, 7, 12);
+      g.fillStyle(0x4b214f, 1).fillEllipse(47, 34, 7, 12);
+      g.fillStyle(0xffffff, 1).fillCircle(23, 29, 3);
+      g.fillStyle(0xffffff, 1).fillCircle(45, 29, 3);
+      g.fillStyle(0xff8ac7, 0.85).fillEllipse(36, 46, 15, 7);
+      g.lineStyle(2, 0xe9d9ff, 0.9).strokeEllipse(36, 36, 58, 48);
+      g.fillStyle(0xfff4b0, 0.9).fillCircle(18, 13, 2);
+      g.fillStyle(0xfff4b0, 0.9).fillCircle(54, 13, 2);
+    });
     T('panel', 8, 8, () => { px(0xffffff, 0, 0, 8, 8); });
     g.destroy();
-    for (const k of ['ground', 'plat', 'coin', 'star', 'heart', 'slime', 'spike', 'flag', 'flag_on', 'goal', 'sign', 'spark', 'crate', 'pet', 'treasure', 'cloud', 'hills']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    for (const k of ['ground', 'plat', 'coin', 'star', 'heart', 'slime', 'spike', 'flag', 'flag_on', 'goal', 'sign', 'spark', 'crate', 'pet', 'treasure', 'cloud', 'hills', 'boss']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
   }
 }
