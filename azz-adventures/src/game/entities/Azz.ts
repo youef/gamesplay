@@ -39,8 +39,8 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
     this.dashCd -= dt; this.shieldCd -= dt; this.act -= dt;
     this.shieldT = Math.max(0, this.shieldT - dt);
     if (this.shielded && this.shieldT <= 0) { this.shielded = false; this.clearTint(); }
-    if (this.frozen) { this.setVelocityX(0); return; }
-    if (this.stun > 0) { this.stun -= dt; this.play2('hurt'); if (this.stun <= 0 && !this.shielded) this.clearTint(); this.setScale(0.62 * 0.92, 0.62 * 1.08); return; }
+    if (this.frozen) { this.setVelocityX(0); this.syncAccessories(); return; }
+    if (this.stun > 0) { this.stun -= dt; this.play2('hurt'); if (this.stun <= 0 && !this.shielded) this.clearTint(); this.setScale(0.62 * 0.92, 0.62 * 1.08); this.visualClock += dt; this.syncAccessories(); return; }
     if (ground) { this.coyote = 0.1; this.jumps = 0; if (landed) { this.landT = 0.17; if (this.groundPound) { this.groundPound = false; this.emit('ground-pound'); } } } else this.coyote -= dt;
     this.wasAir = !ground; this.landT -= dt;
     this.buf = c.jumpPressed ? 0.12 : this.buf - dt;
@@ -57,11 +57,7 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
       if (!c.jumpHeld && b.velocity.y < -200) this.setVelocityY(-200);
     }
     this.setFlipX(this.face > 0);
-    // Signature scarf and chest crest follow the hero with a light wind sway.
-    const scarfX = this.x - this.face * 13;
-    this.scarf.setPosition(scarfX, this.y - 57 + Math.sin(this.visualClock * 8) * 1.8)
-      .setFlipX(this.face < 0).setRotation(Math.sin(this.visualClock * 6 + this.face) * 0.055 + (this.dashT > 0 ? -this.face * 0.18 : 0));
-    this.emblem.setPosition(this.x + this.face * 3, this.y - 44).setFlipX(this.face < 0);
+    this.syncAccessories();
     const idle = ground && !c.dir && this.dashT <= 0;
     this.idleT = idle && this.act <= 0 ? this.idleT + dt : 0;
     if (this.act > 0 && idle) this.play2('interact');
@@ -89,4 +85,12 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
     this.setScale(0.62 * Phaser.Math.Linear(this.scaleX / 0.62, sx, Math.min(1, dt * 13)),
       0.62 * Phaser.Math.Linear(this.scaleY / 0.62, sy, Math.min(1, dt * 13)));
   }
+  private syncAccessories() {
+    // Signature scarf and chest crest follow the hero with a light wind sway.
+    const scarfX = this.x - this.face * 13;
+    this.scarf.setPosition(scarfX, this.y - 57 + Math.sin(this.visualClock * 8) * 1.8)
+      .setFlipX(this.face < 0).setRotation(Math.sin(this.visualClock * 6 + this.face) * 0.055 + (this.dashT > 0 ? -this.face * 0.18 : 0));
+    this.emblem.setPosition(this.x + this.face * 3, this.y - 44).setFlipX(this.face < 0);
+  }
+
 }
