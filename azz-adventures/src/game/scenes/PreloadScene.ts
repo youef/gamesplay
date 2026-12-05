@@ -16,7 +16,7 @@ export class PreloadScene extends Phaser.Scene {
     const px = (c: number, x: number, y: number, w: number, h: number) => g.fillStyle(c, 1).fillRect(x, y, w, h);
     T('ground', 32, 64, () => { px(0x8d5a2b, 0, 0, 32, 64); px(0x7a4b20, 4, 20, 6, 4); px(0x7a4b20, 20, 34, 8, 4); px(0x9c6a38, 10, 46, 6, 4); px(0x4caf50, 0, 0, 32, 10); px(0x6fcf6f, 0, 0, 32, 4); px(0x388e3c, 0, 10, 32, 3); for (let i = 0; i < 32; i += 8) px(0x4caf50, i, 10, 4, 5); });
     T('plat', 32, 16, () => { px(0x6d4c2a, 0, 0, 32, 16); px(0x4caf50, 0, 0, 32, 6); px(0x6fcf6f, 0, 0, 32, 2); px(0x4e3419, 0, 14, 32, 2); px(0x8a6035, 6, 8, 8, 3); });
-    T('coin', 16, 16, () => { px(0x8a5a00, 3, 0, 10, 16); px(0x8a5a00, 0, 3, 16, 10); px(0xffc107, 3, 2, 10, 12); px(0xffc107, 2, 3, 12, 10); px(0xfff59d, 5, 3, 3, 8); px(0xe69500, 9, 4, 2, 8); });
+    T('coin', 32, 32, () => { g.fillStyle(0x6d3c08, 0.22).fillEllipse(16, 29, 23, 5); g.fillStyle(0x9a5a08, 1).fillCircle(16, 15, 14); g.lineStyle(2, 0x704008, 1).strokeCircle(16, 15, 14); g.fillStyle(0xffc02e, 1).fillCircle(16, 14, 12); g.fillStyle(0xffe58a, 1).fillCircle(14, 12, 9); g.fillStyle(0xf2a900, 1).fillCircle(17, 16, 8); g.lineStyle(1.5, 0xfff1b0, 0.95).strokeCircle(16, 14, 9); g.fillStyle(0xfff8cf, 1).fillEllipse(11, 7, 6, 3); g.fillStyle(0xffffff, 0.95).fillCircle(8, 10, 2); g.fillStyle(0xb66b08, 1).fillPoints([new Phaser.Math.Vector2(16, 8), new Phaser.Math.Vector2(18, 13), new Phaser.Math.Vector2(23, 14), new Phaser.Math.Vector2(19, 17), new Phaser.Math.Vector2(20, 22), new Phaser.Math.Vector2(16, 19), new Phaser.Math.Vector2(12, 22), new Phaser.Math.Vector2(13, 17), new Phaser.Math.Vector2(9, 14), new Phaser.Math.Vector2(14, 13)], true); g.fillStyle(0xfff0a6, 1).fillCircle(15, 13, 2); });
     T('star', 24, 24, () => { const pts: Phaser.Math.Vector2[] = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 5 : 12, a = -Math.PI / 2 + i * Math.PI / 5; pts.push(new Phaser.Math.Vector2(12 + Math.cos(a) * r, 12.5 + Math.sin(a) * r)); } g.fillStyle(0xffee58, 1).lineStyle(2, 0x8a5a00, 1).fillPoints(pts, true).strokePoints(pts, true); px(0xffffff, 10, 8, 3, 3); });
     T('heart', 16, 16, () => { const c = 0xe53935; px(c, 2, 2, 5, 3); px(c, 9, 2, 5, 3); px(c, 1, 4, 14, 4); px(c, 2, 8, 12, 2); px(c, 4, 10, 8, 2); px(c, 6, 12, 4, 2); px(0xffcdd2, 3, 3, 2, 2); });
     T('slime', 28, 22, () => { px(0x2e7d32, 2, 6, 24, 16); px(0x2e7d32, 6, 2, 16, 20); px(0x66bb6a, 4, 6, 20, 14); px(0x66bb6a, 8, 3, 12, 17); px(0xa5d6a7, 8, 5, 6, 3); px(0xffffff, 7, 10, 5, 5); px(0xffffff, 16, 10, 5, 5); px(0x111111, 9, 12, 3, 3); px(0x111111, 18, 12, 3, 3); });
@@ -51,6 +51,10 @@ export class PreloadScene extends Phaser.Scene {
       g.fillStyle(0xe8f5ff, 0.75).fillEllipse(112, 37, 54, 30);
       g.fillStyle(0xffffff, 0.45).fillEllipse(76, 48, 108, 12);
     });
+    T('tree', 72, 120, () => { g.fillStyle(0x68432e, 1).fillRoundedRect(29, 68, 15, 50, 5); g.fillStyle(0x9b6842, 1).fillRoundedRect(32, 70, 5, 42, 2); g.fillStyle(0x2f7454, 1).fillEllipse(36, 49, 62, 66); g.fillStyle(0x438e62, 1).fillEllipse(25, 45, 37, 47); g.fillStyle(0x58a978, 1).fillEllipse(47, 38, 38, 48); g.fillStyle(0x83c88c, 0.9).fillEllipse(26, 29, 22, 17); g.fillStyle(0xc3e8a0, 0.85).fillEllipse(45, 23, 13, 9); g.lineStyle(2, 0x245d46, 0.9).strokeEllipse(36, 49, 62, 66); });
+    T('bush', 72, 42, () => { g.fillStyle(0x28664b, 1).fillEllipse(36, 29, 68, 24); g.fillStyle(0x3c9362, 1).fillEllipse(24, 23, 34, 27); g.fillStyle(0x58aa70, 1).fillEllipse(45, 20, 38, 28); g.fillStyle(0x9edb91, 0.85).fillEllipse(27, 14, 14, 8); g.fillStyle(0xd1efa2, 0.8).fillCircle(49, 12, 4); });
+    T('flower', 24, 32, () => { g.fillStyle(0x39824c, 1).fillRect(11, 13, 3, 18); g.fillStyle(0x6fbd69, 1).fillEllipse(8, 22, 12, 6); g.fillStyle(0x6fbd69, 1).fillEllipse(16, 26, 12, 6); g.fillStyle(0xff82b2, 1).fillCircle(12, 8, 5); g.fillStyle(0xffc0d5, 1).fillCircle(12, 3, 4); g.fillStyle(0xffc0d5, 1).fillCircle(7, 8, 4); g.fillStyle(0xffc0d5, 1).fillCircle(17, 8, 4); g.fillStyle(0xffc0d5, 1).fillCircle(12, 13, 4); g.fillStyle(0xffe36e, 1).fillCircle(12, 8, 3); });
+    T('rock', 42, 26, () => { g.fillStyle(0x526579, 1).fillPoints([new Phaser.Math.Vector2(2, 23), new Phaser.Math.Vector2(7, 9), new Phaser.Math.Vector2(18, 2), new Phaser.Math.Vector2(32, 6), new Phaser.Math.Vector2(40, 23)], true); g.fillStyle(0x8fa5b5, 1).fillPoints([new Phaser.Math.Vector2(7, 18), new Phaser.Math.Vector2(12, 9), new Phaser.Math.Vector2(19, 5), new Phaser.Math.Vector2(25, 10), new Phaser.Math.Vector2(20, 20)], true); g.lineStyle(1.5, 0x354b60, 1).strokePoints([new Phaser.Math.Vector2(2, 23), new Phaser.Math.Vector2(7, 9), new Phaser.Math.Vector2(18, 2), new Phaser.Math.Vector2(32, 6), new Phaser.Math.Vector2(40, 23)], true); });
     T('boss', 72, 62, () => {
       g.fillStyle(0x271c55, 0.22).fillEllipse(36, 58, 62, 8);
       g.fillStyle(0x39276f, 1).fillEllipse(36, 36, 58, 48);
@@ -71,6 +75,7 @@ export class PreloadScene extends Phaser.Scene {
     });
     T('panel', 8, 8, () => { px(0xffffff, 0, 0, 8, 8); });
     g.destroy();
-    for (const k of ['ground', 'plat', 'coin', 'star', 'heart', 'slime', 'spike', 'flag', 'flag_on', 'goal', 'sign', 'spark', 'crate', 'pet', 'treasure', 'cloud', 'hills', 'boss']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    for (const k of ['ground', 'plat', 'coin', 'star', 'heart', 'slime', 'spike', 'flag', 'flag_on', 'goal', 'sign', 'spark', 'crate', 'pet', 'treasure', 'cloud', 'hills', 'far-mountains', 'anime-forest', 'soft-cloud', 'boss', 'tree', 'bush', 'flower', 'rock']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    this.textures.get('coin').setFilter(Phaser.Textures.FilterMode.LINEAR);
   }
 }
