@@ -10,6 +10,7 @@ import { VictoryScene } from './game/scenes/VictoryScene';
 import { SaveSystem } from './game/systems/SaveSystem';
 import { ShopScene } from './game/scenes/ShopScene';
 import { ThreeWorld } from './game/three/ThreeWorld';
+import { UpgradeScene } from './game/scenes/UpgradeScene';
 
 const game = new Phaser.Game({
   // Canvas renderer avoids WebGL-specific text texture issues on some mobile browsers.
@@ -19,7 +20,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 1100 }, debug: false } },
   input: { activePointers: 5, gamepad: true },
-  scene: [BootScene, PreloadScene, MenuScene, ShopScene, GameScene, UIScene, PauseScene, VictoryScene],
+  scene: [BootScene, PreloadScene, MenuScene, ShopScene, UpgradeScene, GameScene, UIScene, PauseScene, VictoryScene],
 });
 void ThreeWorld.attach(game);
 const isStandalone = () =>
