@@ -1,26 +1,45 @@
 import Phaser from 'phaser';
-import { txt, button, fade } from '../ui/Menus';
+import { txt, button, panel, fade } from '../ui/Menus';
 import { LEVELS } from '../data/levels';
 import { Azz } from '../entities/Azz';
+
 export class VictoryScene extends Phaser.Scene {
   constructor() { super('Victory'); }
   create(d: { level: number; coins: number; stars: number; total: number; win: boolean }) {
-    this.add.rectangle(480, 270, 960, 540, 0x000000, 0.6);
-    this.add.rectangle(480, 270, 640, 420, 0xfff3d6).setStrokeStyle(8, 0x3b2a14);
+    this.add.rectangle(480, 270, 960, 540, 0x061426, 0.78);
+    panel(this, 480, 270, 680, 450, 0x102b49, 0.98);
+    const nextScene = (to: string, data?: object) => {
+      this.scene.stop('Game'); this.scene.stop('UI'); fade(this, to, data);
+    };
     if (!d.win) {
-      txt(this, 480, 130, 'حاول مرة أخرى!', 44, '#ff8a65');
-      button(this, 480, 300, 300, 60, 'إعادة المحاولة', () => { this.scene.stop('Game'); this.scene.stop('UI'); this.scene.start('Game', { level: d.level }); });
-      button(this, 480, 380, 300, 56, 'القائمة الرئيسية', () => { this.scene.stop('Game'); this.scene.stop('UI'); fade(this, 'Menu'); }, 0x38bdf8); return;
+      this.add.circle(480, 145, 48, 0xff8a65, 0.15);
+      txt(this, 480, 145, '↻', 48, '#ffb08f');
+      txt(this, 480, 218, 'لا تستسلم يا عز!', 42, '#ffffff');
+      txt(this, 480, 265, 'كل محاولة تقرّبك من الفوز', 19, '#cceeff');
+      button(this, 480, 337, 310, 56, 'حاول من جديد', () => {
+        this.scene.stop('Game'); this.scene.stop('UI'); this.scene.start('Game', { level: d.level });
+      }, 0x239b79);
+      button(this, 480, 408, 310, 50, 'العودة إلى الخريطة', () => nextScene('Menu', { levels: true }), 0x536b85);
+      return;
     }
-    Azz.anims(this); const a = this.add.sprite(300, 330, 'azz', 28).setOrigin(0.5, 1).setScale(1.6); a.play('azz-celebrate');
-    txt(this, 480, 100, 'أحسنت يا عز!', 44, '#ffd54a');
-    for (let i = 0; i < 3; i++) this.add.image(420 + i * 70, 190, 'star').setScale(2.6).setAlpha(i < d.stars ? 1 : 0.2);
-    txt(this, 560, 265, `العملات: ${d.coins}`, 28, '#ffd54a'); txt(this, 560, 305, `النجوم: ${d.stars} / ${d.total}`, 26);
+
+    Azz.anims(this);
+    const a = this.add.sprite(480, 385, 'azz', 28).setOrigin(0.5, 1).setScale(1.42);
+    a.play('azz-celebrate');
+    this.add.circle(480, 135, 61, 0xffd36b, 0.13);
+    txt(this, 480, 112, '✦', 48, '#ffe08a');
+    txt(this, 480, 184, 'إنجاز رائع يا عز!', 39, '#ffffff');
+    for (let i = 0; i < 3; i++) {
+      const star = this.add.image(408 + i * 72, 242, 'star').setScale(2.25).setAlpha(i < d.stars ? 1 : 0.2);
+      if (i < d.stars) this.tweens.add({ targets: star, angle: 12, duration: 500 + i * 100, yoyo: true, repeat: -1 });
+    }
+    panel(this, 480, 310, 390, 54, 0x0b2038, 0.8);
+    txt(this, 480, 310, '🪙  ' + d.coins + '          ★  ' + d.stars + ' / ' + d.total, 21, '#ffe08a');
     const next = d.level + 1 < LEVELS.length;
-    const go = (to: string, data?: object) => { this.scene.stop('Game'); this.scene.stop('UI'); fade(this, to, data); };
-    if (next) button(this, 560, 380, 260, 54, 'المرحلة التالية', () => { this.scene.stop('Game'); this.scene.stop('UI'); this.scene.start('Game', { level: d.level + 1 }); }, 0x22c55e);
-    else txt(this, 560, 380, 'انتهت مراحل هذا العالم!', 22);
-    button(this, 440, 450, 170, 46, 'إعادة', () => { this.scene.stop('Game'); this.scene.stop('UI'); this.scene.start('Game', { level: d.level }); }, 0xf59e0b);
-    button(this, 650, 450, 170, 46, 'القائمة', () => go('Menu', { levels: true }), 0x38bdf8);
+    if (next) button(this, 480, 388, 300, 54, 'المرحلة التالية  ←', () => {
+      this.scene.stop('Game'); this.scene.stop('UI'); this.scene.start('Game', { level: d.level + 1 });
+    }, 0x239b79);
+    else txt(this, 480, 390, 'أنهيت جميع مراحل هذا العالم!', 21, '#bcebd8');
+    button(this, 480, 458, 300, 46, 'خريطة المراحل', () => nextScene('Menu', { levels: true }), 0x536b85);
   }
 }
