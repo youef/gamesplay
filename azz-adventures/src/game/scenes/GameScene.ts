@@ -28,18 +28,33 @@ export class GameScene extends Phaser.Scene {
     sunlight.fillStyle(0xfff8df, 0.9).fillCircle(780, 108, 31);
     this.hills = this.add.tileSprite(0, 335, 960, 205, 'hills')
       .setOrigin(0, 0).setScrollFactor(0).setDepth(-19).setTint(0xffffff);
-    // Soft clouds only; no mountain silhouettes or dark triangular overlays.
-    for (let i = 0; i < 6; i++) {
-      const cloud = this.add.image(45 + i * 190, 65 + (i % 3) * 48, 'soft-cloud')
-        .setScrollFactor(0).setDepth(-18).setAlpha(0.52 + (i % 3) * 0.08)
-        .setScale(0.62 + (i % 2) * 0.16);
-      cloud.setData('drift', 6 + (i % 3) * 2);
+    // Layered drifting clouds with varied silhouettes, scale and altitude.
+    for (let i = 0; i < 8; i++) {
+      const cloud = this.add.image(24 + i * 142, 52 + ((i * 37) % 5) * 25, 'soft-cloud')
+        .setScrollFactor(0).setDepth(-18).setAlpha(0.28 + (i % 4) * 0.09)
+        .setScale(0.48 + ((i * 3) % 5) * 0.105, 0.58 + (i % 3) * 0.12)
+        .setTint(i % 3 === 0 ? 0xf3f8ff : 0xffffff);
+      cloud.setData('drift', 5 + (i % 4) * 2.2);
+      cloud.setData('baseY', cloud.y);
+      cloud.setData('phase', i * 0.9);
       this.clouds.push(cloud);
     }
-    for (let tile = 7; tile < def.width - 3; tile += 13) {
-      const tree = this.add.image(tile * TS, GY - 5, 'tree').setOrigin(0.5, 1)
-        .setScale(0.78 + (tile % 3) * 0.1).setAlpha(0.72).setDepth(-17.4);
-      tree.setScrollFactor(0.92);
+    // Natural tree groups along safe ground, with varied spacing, size and depth.
+    for (let tile = 5, index = 0; tile < def.width - 3; index++) {
+      const gap = 8 + ((index * 7 + this.li * 3) % 8);
+      tile += gap;
+      if (!def.ground.some(([a, b]) => tile >= a && tile < b)) continue;
+      const x = tile * TS + 16;
+      const scale = 0.78 + ((index * 13 + this.li * 5) % 7) * 0.085;
+      const tree = this.add.image(x, GY - 4, 'tree').setOrigin(0.5, 1)
+        .setScale(scale).setAlpha(0.78).setDepth(-17.4);
+      tree.setScrollFactor(0.84);
+      // Occasional smaller companion tree creates a natural grove instead of a straight row.
+      if (index % 3 === 1 && tile + 3 < def.width - 2 &&
+          def.ground.some(([a, b]) => tile + 3 >= a && tile + 3 < b)) {
+        this.add.image(x + 3 * TS, GY - 3, 'tree').setOrigin(0.5, 1)
+          .setScale(scale * 0.68).setAlpha(0.66).setDepth(-17.5).setScrollFactor(0.78);
+      }
     }
     // Small foreground details make each stretch of ground feel intentionally composed.
     for (let tile = 3; tile < def.width - 2; tile += 4) {
@@ -189,7 +204,10 @@ export class GameScene extends Phaser.Scene {
     this.hills.tilePositionX = sx * 0.16;
     this.clouds.forEach(cl => {
       cl.x += dt * (cl.getData('drift') as number);
-      if (cl.x > 1080) cl.x = -150;
+      if (cl.x > 1080 + cl.displayWidth / 2) cl.x = -cl.displayWidth / 2 - 20;
+      const phase = (cl.getData('phase') as number) + dt * 0.32;
+      cl.setData('phase', phase);
+      cl.y = (cl.getData('baseY') as number) + Math.sin(phase) * 3;
     });
     if (!this.done && this.player.y > 640) { this.player.hp = Math.max(0, this.player.hp - 1); this.emitHud(); Sfx.hurt(); if (this.player.hp <= 0) this.lose(); else { this.player.setPosition(this.respawn.x, this.respawn.y); this.player.setVelocity(0, 0); this.player.invul = 1.5; } }
   }
