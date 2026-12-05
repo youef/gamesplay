@@ -11,7 +11,7 @@ import { SaveSystem } from './game/systems/SaveSystem';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'game', width: 960, height: 540, backgroundColor: '#1b2a41', pixelArt: true, roundPixels: true,
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  scale: { mode: Phaser.Scale.ENVELOP, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 1100 }, debug: false } },
   input: { activePointers: 5, gamepad: true },
   scene: [BootScene, PreloadScene, MenuScene, GameScene, UIScene, PauseScene, VictoryScene],
