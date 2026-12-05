@@ -26,10 +26,11 @@ export class PreloadScene extends Phaser.Scene {
     T('goal', 48, 96, () => { px(0x5d4037, 0, 0, 6, 96); px(0x5d4037, 42, 0, 6, 96); px(0xfbc02d, 0, 0, 48, 8); px(0x7e57c2, 6, 8, 36, 88); px(0xb39ddb, 10, 12, 28, 80); px(0xffee58, 20, 40, 8, 8); px(0xffee58, 22, 36, 4, 16); });
     T('sign', 28, 32, () => { px(0x6d4c2a, 12, 16, 4, 16); px(0x8d6e3f, 0, 0, 28, 18); px(0xd7b377, 2, 2, 24, 14); px(0x6d4c2a, 6, 6, 16, 2); px(0x6d4c2a, 6, 10, 12, 2); });
     T('spark', 6, 6, () => { px(0xffffff, 0, 0, 6, 6); });
+    T('crate', 32, 32, () => { px(0x6d3f1f, 0, 0, 32, 32); px(0xa66a35, 3, 3, 26, 26); px(0x75451f, 5, 5, 22, 22); g.lineStyle(4, 0x4e2d18, 1).strokeRect(2, 2, 28, 28); g.lineStyle(3, 0xd49a55, 1).lineBetween(5, 5, 27, 27).lineBetween(27, 5, 5, 27); px(0xe6b36b, 2, 2, 5, 5); });
     T('cloud', 120, 48, () => { px(0xffffff, 10, 20, 100, 20); px(0xffffff, 24, 10, 36, 20); px(0xffffff, 56, 4, 40, 28); px(0xdff3ff, 10, 36, 100, 4); });
     T('hills', 512, 200, () => { for (let x = 0; x < 512; x++) { const h = 70 + 34 * Math.sin(x * 2 * Math.PI / 512) + 16 * Math.sin(x * 4 * Math.PI / 512 + 1); px(0x8fd18b, x, 200 - h - 40, 1, h + 40); px(0x6fbf73, x, 200 - h * 0.5 - 20, 1, h * 0.5 + 20); } });
     T('panel', 8, 8, () => { px(0xffffff, 0, 0, 8, 8); });
     g.destroy();
-    for (const k of ['ground', 'plat', 'coin', 'star', 'heart', 'slime', 'spike', 'flag', 'flag_on', 'goal', 'sign', 'spark', 'cloud', 'hills']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    for (const k of ['ground', 'plat', 'coin', 'star', 'heart', 'slime', 'spike', 'flag', 'flag_on', 'goal', 'sign', 'spark', 'crate', 'cloud', 'hills']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
   }
 }
