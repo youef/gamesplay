@@ -57,6 +57,16 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('pointerdown', () => { void enterImmersiveMode(); }, { once: true, passive: true });
 
+// Recalculate Phaser's FIT canvas after iOS Safari changes the visible viewport
+// (orientation changes, standalone launch, and browser chrome transitions).
+const refreshGameViewport = () => {
+  requestAnimationFrame(() => game.scale.refresh());
+};
+window.addEventListener('resize', refreshGameViewport, { passive: true });
+window.addEventListener('orientationchange', refreshGameViewport, { passive: true });
+window.visualViewport?.addEventListener('resize', refreshGameViewport, { passive: true });
+
+
 // save when the page goes to the background / closes
 const flush = () => SaveSystem.save();
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
