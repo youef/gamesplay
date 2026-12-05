@@ -119,9 +119,28 @@ export class PreloadScene extends Phaser.Scene {
       g.fillStyle(0xfff4b0, 0.9).fillCircle(18, 13, 2);
       g.fillStyle(0xfff4b0, 0.9).fillCircle(54, 13, 2);
     });
+    T('azz-scarf', 48, 30, () => {
+      // A small pixel-art hero scarf, designed to sit behind the shoulder.
+      px(0x8d1f2d, 5, 5, 25, 8); px(0xb52b36, 8, 3, 22, 8);
+      px(0xe34a43, 12, 5, 16, 4); px(0x8d1f2d, 25, 8, 8, 7);
+      px(0xb52b36, 30, 10, 8, 6); px(0xe34a43, 35, 12, 8, 5);
+      px(0x8d1f2d, 40, 15, 5, 5); px(0xf6c85f, 8, 3, 4, 3);
+      px(0xffe69a, 9, 4, 2, 2); px(0x6e1827, 5, 11, 20, 3);
+    });
+    T('azz-emblem', 16, 16, () => {
+      g.fillStyle(0x8d5524, 1).fillCircle(8, 8, 7);
+      g.fillStyle(0xf6c85f, 1).fillCircle(8, 8, 5);
+      g.fillStyle(0xfff0ad, 1).fillPoints([
+        new Phaser.Math.Vector2(8, 3), new Phaser.Math.Vector2(9.5, 6.5),
+        new Phaser.Math.Vector2(13, 8), new Phaser.Math.Vector2(9.5, 9.5),
+        new Phaser.Math.Vector2(8, 13), new Phaser.Math.Vector2(6.5, 9.5),
+        new Phaser.Math.Vector2(3, 8), new Phaser.Math.Vector2(6.5, 6.5)
+      ], true);
+      g.fillStyle(0xffffff, 0.9).fillCircle(6, 5, 1);
+    });
     T('panel', 8, 8, () => { px(0xffffff, 0, 0, 8, 8); });
     g.destroy();
-    for (const k of ['ground', 'plat', 'coin', 'star', 'heart', 'slime', 'spike', 'flag', 'flag_on', 'goal', 'sign', 'spark', 'crate', 'pet', 'treasure', 'cloud', 'hills', 'far-mountains', 'anime-forest', 'soft-cloud', 'boss', 'tree', 'bush', 'flower', 'rock']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    for (const k of ['ground', 'plat', 'coin', 'star', 'heart', 'slime', 'spike', 'flag', 'flag_on', 'goal', 'sign', 'spark', 'crate', 'pet', 'treasure', 'cloud', 'hills', 'far-mountains', 'anime-forest', 'soft-cloud', 'boss', 'tree', 'bush', 'flower', 'rock', 'azz-scarf', 'azz-emblem']) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.textures.get('coin').setFilter(Phaser.Textures.FilterMode.LINEAR);
     this.textures.get('soft-cloud').setFilter(Phaser.Textures.FilterMode.LINEAR);
     this.textures.get('tree').setFilter(Phaser.Textures.FilterMode.LINEAR);
