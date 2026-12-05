@@ -1,1 +1,17 @@
-{"name":"AZZ ADVENTURES – مغامرات عز","short_name":"مغامرات عز","lang":"ar","dir":"rtl","start_url":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"landscape","background_color":"#6ec6ff","theme_color":"#6ec6ff","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "name": "AZZ ADVENTURES – مغامرات عز",
+  "short_name": "مغامرات عز",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "landscape",
+  "background_color": "#1b2a41",
+  "theme_color": "#1b2a41",
+  "icons": []
+}
