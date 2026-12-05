@@ -12,7 +12,7 @@ const TS = 32, GY = 480;
 export class GameScene extends Phaser.Scene {
   private li = 0; private def!: LevelDef; private player!: Azz; private inp!: InputSystem;
   private coins = 0; private stars = 0; private enemies: Enemy[] = []; private breakables!: Phaser.Physics.Arcade.StaticGroup; private treasures!: Phaser.Physics.Arcade.StaticGroup; private treasureChests: Phaser.GameObjects.Image[] = []; private pet!: Phaser.GameObjects.Image; private petSignal!: Phaser.GameObjects.Text; private signs: { x: number; y: number; t: string }[] = [];
-  private respawn = { x: 64, y: 440 }; private done = false; private fireTrailAt = 0; private hills!: Phaser.GameObjects.TileSprite; private farMountains!: Phaser.GameObjects.TileSprite; private forestLayer!: Phaser.GameObjects.TileSprite; private clouds: Phaser.GameObjects.Image[] = [];
+  private respawn = { x: 64, y: 440 }; private done = false; private fireTrailAt = 0; private hills!: Phaser.GameObjects.TileSprite; private farMountains!: Phaser.GameObjects.TileSprite; private forestLayer!: Phaser.GameObjects.TileSprite; private clouds: Phaser.GameObjects.Image[] = []; private playerOutline!: Phaser.GameObjects.Sprite; private playerShadow!: Phaser.GameObjects.Ellipse;
   private bubble?: Phaser.GameObjects.Container; private onPauseReq = () => this.doPause(); private onHidden = () => { SaveSystem.save(); this.doPause(); };
   constructor() { super('Game'); }
   init(d: { level: number }) { this.li = d?.level ?? 0; this.coins = 0; this.stars = 0; this.enemies = []; this.signs = []; this.treasureChests = []; this.done = false; this.clouds = []; this.pendingCoins = []; }
@@ -24,6 +24,10 @@ export class GameScene extends Phaser.Scene {
     this.hills = this.add.tileSprite(0, 320, 960, 200, 'hills').setOrigin(0, 0).setScrollFactor(0).setDepth(-19.4);
     this.forestLayer = this.add.tileSprite(0, 290, 960, 190, 'anime-forest').setOrigin(0, 0).setScrollFactor(0).setDepth(-18.8);
     for (let i = 0; i < 6; i++) this.clouds.push(this.add.image(i * 200, 60 + (i % 3) * 50, 'cloud').setScrollFactor(0.15 + (i % 3) * 0.05).setDepth(-18).setAlpha(0.85));
+    for (let tile = 7; tile < def.width - 3; tile += 13) {
+      const tree = this.add.image(tile * TS, GY - 5, 'tree').setOrigin(0.5, 1).setScale(0.78 + (tile % 3) * 0.1).setAlpha(0.72).setDepth(-17.4);
+      tree.setScrollFactor(0.92);
+    }
     this.physics.world.setBounds(0, 0, W, 800); this.physics.world.setBoundsCollision(true, true, false, false);
     const solids = this.physics.add.staticGroup();
     this.breakables = this.physics.add.staticGroup();
@@ -48,6 +52,8 @@ export class GameScene extends Phaser.Scene {
     const eg = this.physics.add.group(); def.enemies.forEach(([x, y, r], i) => { const e = new Enemy(this, x * TS + 16, y, r, i === def.enemies.length - 1); this.enemies.push(e); eg.add(e); });
     // player
     this.player = new Azz(this, 2 * TS, GY - 40); this.respawn = { x: 2 * TS, y: GY - 40 };
+    this.playerShadow = this.add.ellipse(this.player.x, this.player.y - 3, 38, 10, 0x14243a, 0.28).setDepth(9.4);
+    this.playerOutline = this.add.sprite(this.player.x, this.player.y, 'azz', this.player.frame.name).setOrigin(0.5, 1).setScale(0.67).setTintFill(0x28345c).setAlpha(0.3).setDepth(9.7);
     this.pet = this.add.image(this.player.x - 38, this.player.y - 3, 'pet').setOrigin(0.5, 1).setScale(1.1).setDepth(9);
     this.petSignal = this.add.text(this.pet.x, this.pet.y - 42, '', { fontFamily: 'Arial', fontSize: '25px', color: '#ffe45c', stroke: '#39230f', strokeThickness: 4 }).setOrigin(0.5).setDepth(16).setVisible(false);
     this.treasures = this.physics.add.staticGroup();
@@ -139,6 +145,8 @@ export class GameScene extends Phaser.Scene {
     const dt = Math.min(dms / 1000, 0.05); const c = this.inp.read();
     if (!this.done && c.interactPressed) { const s = this.signs.find(s => Math.abs(s.x - this.player.x) < 90); if (s) this.say(s.x, s.y, s.t); this.player.doAction(0.4); }
     this.player.tick(c, dt); this.enemies.forEach(e => e.active && e.tick());
+    this.playerOutline.setPosition(this.player.x, this.player.y).setFrame(this.player.frame.name).setFlipX(this.player.flipX).setScale(this.player.scaleX * 1.08, this.player.scaleY * 1.08).setAlpha(this.player.alpha * 0.3);
+    this.playerShadow.setPosition(this.player.x, this.player.y - 3).setScale(1, Phaser.Math.Clamp(1 - Math.max(0, GY - this.player.y) / 260, 0.45, 1));
     if (this.player.isFireDashing && this.time.now >= this.fireTrailAt) { this.fireTrailAt = this.time.now + 65; this.burst(this.player.x - this.player.face * 24, this.player.y - 24, 0xff6d00, 5); }
     const petX = this.player.x - (this.player.face || 1) * 34, petY = this.player.y - 3;
     this.pet.x = Phaser.Math.Linear(this.pet.x, petX, Math.min(1, dt * 7)); this.pet.y = Phaser.Math.Linear(this.pet.y, petY, Math.min(1, dt * 7)); this.pet.setFlipX(this.player.face < 0);
