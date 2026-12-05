@@ -1,14 +1,19 @@
 import Phaser from 'phaser';
 import { touch } from '../systems/InputSystem';
 import { SaveSystem } from '../systems/SaveSystem';
-import { FONT } from './Menus';
 
+type TouchKey = keyof typeof touch;
 interface Btn {
-  key: keyof typeof touch; x: number; y: number; r: number;
-  label?: string; arrow?: number; color: number;
-  anchorX: number; anchorY: number; radius: number;
-  g?: Phaser.GameObjects.Graphics; text?: Phaser.GameObjects.Text;
+  key: TouchKey; x: number; y: number; r: number; radius: number;
+  icon: string; label: string; color: number;
+  g?: Phaser.GameObjects.Graphics; iconText?: Phaser.GameObjects.Text;
+  caption?: Phaser.GameObjects.Text;
 }
+const ICON_FONT = '"Font Awesome 6 Free"';
+const ICONS: Record<TouchKey, string> = {
+  left: '\uf053', right: '\uf054', jump: '\uf062', dash: '\uf0e7',
+  interact: '\uf25a', shield: '\uf3ed', slam: '\uf06d'
+};
 export class TouchControls {
   private btns: Btn[];
   private container: Phaser.GameObjects.Container;
@@ -22,108 +27,90 @@ export class TouchControls {
     const isTouch = scene.sys.game.device.input.touch;
     this.enabled = st.touch === 'on' || (st.touch === 'auto' && isTouch);
     scene.input.addPointer(4);
-
-    // Positions are anchored to the live game viewport, not a fixed 960x540 canvas.
     this.btns = [
-      { key: 'left', anchorX: 0, anchorY: 1, x: 0, y: 0, r: 0, radius: 52, arrow: -1, color: 0x327eaa },
-      { key: 'right', anchorX: 0, anchorY: 1, x: 0, y: 0, r: 0, radius: 52, arrow: 1, color: 0x327eaa },
-      { key: 'jump', anchorX: 1, anchorY: 1, x: 0, y: 0, r: 0, radius: 60, label: 'قفز', color: 0x239b79 },
-      { key: 'dash', anchorX: 1, anchorY: 1, x: 0, y: 0, r: 0, radius: 43, label: 'اندفاع', color: 0xd87535 },
-      { key: 'interact', anchorX: 1, anchorY: 1, x: 0, y: 0, r: 0, radius: 37, label: 'تفاعل', color: 0xb68a35 },
-      { key: 'shield', anchorX: 1, anchorY: 1, x: 0, y: 0, r: 0, radius: 39, label: 'درع', color: 0x287eaa },
-      { key: 'slam', anchorX: 1, anchorY: 1, x: 0, y: 0, r: 0, radius: 39, label: 'ضربة', color: 0x7955a7 },
+      { key:'left', x:0,y:0,r:0,radius:49,icon:ICONS.left,label:'يسار',color:0x287da8 },
+      { key:'right',x:0,y:0,r:0,radius:49,icon:ICONS.right,label:'يمين',color:0x287da8 },
+      { key:'jump',x:0,y:0,r:0,radius:57,icon:ICONS.jump,label:'قفز',color:0x159b78 },
+      { key:'dash',x:0,y:0,r:0,radius:43,icon:ICONS.dash,label:'اندفاع',color:0xe17b32 },
+      { key:'interact',x:0,y:0,r:0,radius:36,icon:ICONS.interact,label:'تفاعل',color:0xb78a35 },
+      { key:'shield',x:0,y:0,r:0,radius:38,icon:ICONS.shield,label:'درع',color:0x287eaa },
+      { key:'slam',x:0,y:0,r:0,radius:38,icon:ICONS.slam,label:'ضربة',color:0x7955a7 },
     ];
-
-    this.container = scene.add.container(0, 0).setScrollFactor(0).setDepth(1000)
+    this.container = scene.add.container(0,0).setScrollFactor(0).setDepth(1000)
       .setAlpha(st.touchAlpha).setVisible(this.enabled);
     for (const b of this.btns) {
       b.g = scene.add.graphics();
       this.container.add(b.g);
-      if (b.label) {
-        b.text = scene.add.text(0, 0, b.label, {
-          fontFamily: FONT, fontSize: '17px', color: '#ffffff',
-          stroke: '#10243b', strokeThickness: 4, fontStyle: 'bold',
-          resolution: 2, align: 'center'
-        }).setOrigin(0.5);
-        this.container.add(b.text);
-      }
+      b.iconText = scene.add.text(0,0,b.icon,{
+        fontFamily:ICON_FONT,fontSize:'29px',fontStyle:'bold',color:'#fff',
+        stroke:'#10243b',strokeThickness:2,resolution:3
+      }).setOrigin(0.5);
+      b.caption = scene.add.text(0,0,b.label,{
+        fontFamily:'Cairo, Tahoma, sans-serif',fontSize:'11px',fontStyle:'bold',
+        color:'#f5fbff',stroke:'#10243b',strokeThickness:3,resolution:2
+      }).setOrigin(0.5);
+      this.container.add([b.iconText,b.caption]);
     }
     this.layout();
-    scene.scale.on('resize', this.layout, this);
-    scene.events.once('shutdown', () => {
-      scene.scale.off('resize', this.layout, this);
-      Object.keys(touch).forEach(k => ((touch as any)[k] = false));
+    // Font Awesome is loaded from the external stylesheet in index.html.
+    if (typeof document !== 'undefined') {
+      void document.fonts.load('900 28px "Font Awesome 6 Free"').then(() => {
+        this.btns.forEach(b => b.iconText?.setText(b.icon));
+      }).catch(() => {});
+    }
+    scene.scale.on('resize',this.layout,this);
+    scene.events.once('shutdown',()=>{
+      scene.scale.off('resize',this.layout,this);
+      Object.keys(touch).forEach(k=>((touch as any)[k]=false));
     });
   }
 
   private layout = () => {
-    const W = this.scene.scale.width || 960;
-    const H = this.scene.scale.height || 540;
-    const base = Math.min(W / 960, H / 540);
-    this.scaleFactor = Phaser.Math.Clamp(base, 0.82, 1.22) * this.touchScale;
-    const s = this.scaleFactor;
-    const m = 22 * s;
-    const leftBase = m + 54 * s;
-    const rightBase = W - m - 60 * s;
-    const bottom = H - m - 58 * s;
-    const positions: Record<string, [number, number]> = {
-      left: [leftBase, bottom],
-      right: [leftBase + 116 * s, bottom],
-      jump: [rightBase, bottom],
-      dash: [rightBase - 124 * s, H - m - 42 * s],
-      interact: [rightBase - 124 * s, H - m - 142 * s],
-      shield: [rightBase, H - m - 145 * s],
-      slam: [rightBase - 124 * s, H - m - 242 * s],
+    const W=this.scene.scale.width||960, H=this.scene.scale.height||540;
+    const base=Math.min(W/960,H/540);
+    this.scaleFactor=Phaser.Math.Clamp(base,0.78,1.18)*this.touchScale;
+    const s=this.scaleFactor, margin=Phaser.Math.Clamp(20*s,14,28);
+    const left=margin+52*s, bottom=H-margin-57*s, right=W-margin-57*s;
+    const compact=H<470*s;
+    const positions:Record<TouchKey,[number,number]>={
+      left:[left,bottom],right:[left+108*s,bottom],jump:[right,bottom],
+      dash:[right-112*s,H-margin-40*s],
+      interact:[right-112*s,H-margin-(compact?111:132)*s],
+      shield:[right,H-margin-(compact?112:134)*s],
+      slam:[right-112*s,H-margin-(compact?182:210)*s]
     };
-    for (const b of this.btns) {
-      const [x, y] = positions[b.key];
-      b.x = x; b.y = y; b.r = b.radius * s;
-      this.draw(b, !!touch[b.key]);
-      b.text?.setPosition(x, y).setFontSize(Math.max(13, Math.round(b.r * 0.36)));
+    for(const b of this.btns){
+      const [x,y]=positions[b.key]; b.x=x;b.y=y;b.r=b.radius*s;
+      this.draw(b,!!touch[b.key]);
+      b.iconText?.setPosition(x,y-5*s).setFontSize(Math.max(20,Math.round(b.r*.72)));
+      b.caption?.setPosition(x,y+b.r*.54).setFontSize(Math.max(9,Math.round(10*s)));
     }
   };
 
-  private draw(b: Btn, down: boolean) {
-    const g = b.g!;
-    g.clear();
-    const r = b.r;
-    // Soft shadow, deep outer ring, glossy face and a bright active rim.
-    g.fillStyle(0x061426, 0.38).fillCircle(b.x + 3, b.y + 6, r + 5);
-    g.fillStyle(0x102b49, 0.92).fillCircle(b.x, b.y, r + 5);
-    g.fillStyle(down ? 0xf4fbff : b.color, 0.98).fillCircle(b.x, b.y, r);
-    g.fillStyle(0xffffff, down ? 0.38 : 0.2)
-      .fillEllipse(b.x - r * 0.1, b.y - r * 0.38, r * 1.24, r * 0.46);
-    g.lineStyle(down ? 5 : 3, down ? 0xffdf75 : 0xffffff, down ? 0.95 : 0.62)
-      .strokeCircle(b.x, b.y, r - 1);
-    g.lineStyle(2, 0x10243b, 0.5).strokeCircle(b.x, b.y, r + 4);
-    if (b.arrow) {
-      const s = r * 0.43, d = b.arrow;
-      g.fillStyle(down ? b.color : 0xffffff, 1).fillTriangle(
-        b.x + d * s, b.y,
-        b.x - d * s * 0.72, b.y - s * 0.8,
-        b.x - d * s * 0.72, b.y + s * 0.8
-      );
-    }
+  private draw(b:Btn,down:boolean){
+    const g=b.g!;g.clear();const r=b.r;
+    g.fillStyle(0x061426,.42).fillCircle(b.x+3,b.y+6,r+6);
+    g.fillStyle(0x0a2038,.94).fillCircle(b.x,b.y,r+5);
+    g.fillStyle(down?0xfff4d2:b.color,.98).fillCircle(b.x,b.y,r);
+    g.fillStyle(0xffffff,down?.32:.19).fillEllipse(b.x-r*.1,b.y-r*.38,r*1.22,r*.43);
+    g.lineStyle(down?5:2.5,down?0xffdf75:0xffffff,down?.98:.68).strokeCircle(b.x,b.y,r-1);
+    g.lineStyle(2,0x10243b,.65).strokeCircle(b.x,b.y,r+4);
+    if(down) g.fillStyle(0xffdf75,.22).fillCircle(b.x,b.y,r-7);
   }
 
-  update() {
-    if (!this.enabled) return;
-    const down: Partial<Record<keyof typeof touch, boolean>> = {};
-    const ptrs = this.scene.input.manager.pointers;
-    for (const p of ptrs) {
-      if (!p.isDown) continue;
-      for (const b of this.btns) {
-        const dx = p.x - b.x, dy = p.y - b.y;
-        // A generous hit area keeps controls comfortable on smaller touch screens.
-        if (dx * dx + dy * dy <= (b.r * 1.3) ** 2) down[b.key] = true;
+  update(){
+    if(!this.enabled)return;
+    const down:Partial<Record<TouchKey,boolean>>={};
+    for(const p of this.scene.input.manager.pointers){
+      if(!p.isDown)continue;
+      for(const b of this.btns){
+        const dx=p.x-b.x,dy=p.y-b.y;
+        if(dx*dx+dy*dy<=(b.r*1.32)**2)down[b.key]=true;
       }
     }
-    for (const b of this.btns) {
-      const pressed = !!down[b.key];
-      if (touch[b.key] !== pressed) {
-        touch[b.key] = pressed;
-        this.draw(b, pressed);
-      }
+    for(const b of this.btns){
+      const pressed=!!down[b.key];
+      if(touch[b.key]!==pressed){touch[b.key]=pressed;this.draw(b,pressed);}
     }
   }
 }
