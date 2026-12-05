@@ -16,7 +16,7 @@ export class PauseScene extends Phaser.Scene {
       this.scene.stop('Game'); this.scene.stop('UI'); this.scene.stop(); this.scene.start('Game', { level: d.level });
     }, 0xe59b3b);
     button(this, 480, 418, 330, 48, 'العودة إلى الخريطة', () => {
-      this.scene.stop('Game'); this.scene.stop('UI'); this.scene.stop(); fade(this, 'Menu', { levels: true });
+      this.scene.stop('Game'); this.scene.stop('UI'); fade(this, 'Menu', { levels: true });
     }, 0x536b85);
   }
 }
