@@ -8,6 +8,7 @@ import { UIScene } from './game/scenes/UIScene';
 import { PauseScene } from './game/scenes/PauseScene';
 import { VictoryScene } from './game/scenes/VictoryScene';
 import { SaveSystem } from './game/systems/SaveSystem';
+import { ShopScene } from './game/scenes/ShopScene';
 
 const game = new Phaser.Game({
   // Canvas renderer avoids WebGL-specific text texture issues on some mobile browsers.
@@ -17,7 +18,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 1100 }, debug: false } },
   input: { activePointers: 5, gamepad: true },
-  scene: [BootScene, PreloadScene, MenuScene, GameScene, UIScene, PauseScene, VictoryScene],
+  scene: [BootScene, PreloadScene, MenuScene, ShopScene, GameScene, UIScene, PauseScene, VictoryScene],
 });
 const isStandalone = () =>
   window.matchMedia('(display-mode: standalone)').matches ||
