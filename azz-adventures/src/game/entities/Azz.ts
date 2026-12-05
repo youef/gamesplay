@@ -42,9 +42,9 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
     this.invul = Math.max(0, this.invul - dt); this.setAlpha(this.invul > 0 && Math.floor(this.invul * 16) % 2 ? 0.35 : 1);
     this.dashCd -= dt; this.shieldCd -= dt; this.act -= dt;
     this.shieldT = Math.max(0, this.shieldT - dt);
-    if (this.shielded && this.shieldT <= 0) { this.shielded = false; this.clearTint(); }
+    if (this.shielded && this.shieldT <= 0) { this.shielded = false; this.applySkinTint(); }
     if (this.frozen) { this.setVelocityX(0); this.syncAccessories(); return; }
-    if (this.stun > 0) { this.stun -= dt; this.play2('hurt'); if (this.stun <= 0 && !this.shielded) this.clearTint(); this.setScale(0.62 * 0.92, 0.62 * 1.08); this.visualClock += dt; this.syncAccessories(); return; }
+    if (this.stun > 0) { this.stun -= dt; this.play2('hurt'); if (this.stun <= 0 && !this.shielded) this.applySkinTint(); this.setScale(0.62 * 0.92, 0.62 * 1.08); this.visualClock += dt; this.syncAccessories(); return; }
     if (ground) { this.coyote = 0.1; this.jumps = 0; if (landed) { this.landT = 0.17; if (this.groundPound) { this.groundPound = false; this.emit('ground-pound'); } } } else this.coyote -= dt;
     this.wasAir = !ground; this.landT -= dt;
     this.buf = c.jumpPressed ? 0.12 : this.buf - dt;
@@ -52,7 +52,7 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
     if (c.shieldPressed && this.shieldCd <= 0 && !this.shielded) { this.shielded = true; this.shieldT = 5; this.shieldCd = 7; this.setTint(0x8be9ff); this.emit('shield-on'); }
     if (c.slamPressed && !ground && !this.groundPound) { this.groundPound = true; this.dashT = 0; b.allowGravity = true; this.setVelocityX(0); this.setVelocityY(780); }
     if (c.dashPressed && this.dashCd <= 0 && !this.groundPound) { this.dashT = 0.26; this.dashCd = 1.05; if (!this.shielded) this.setTint(0xffa13b); b.allowGravity = false; this.setVelocityY(0); this.setVelocityX(this.face * 620); this.invul = Math.max(this.invul, 0.28); Sfx.dash(); this.emit('fire-dash'); }
-    if (this.dashT > 0) { this.dashT -= dt; this.setVelocityX(this.face * 620); if (this.dashT <= 0) { b.allowGravity = true; if (!this.shielded) this.clearTint(); this.emit('fire-dash-end'); } }
+    if (this.dashT > 0) { this.dashT -= dt; this.setVelocityX(this.face * 620); if (this.dashT <= 0) { b.allowGravity = true; if (!this.shielded) this.applySkinTint(); this.emit('fire-dash-end'); } }
     else {
       const run = Math.abs(b.velocity.x) > 150; const target = c.dir * 230; const acc = ground ? 1900 : 1100;
       const vx = b.velocity.x; const dv = target - vx; this.setVelocityX(vx + Math.sign(dv) * Math.min(Math.abs(dv), acc * dt)); void run;
