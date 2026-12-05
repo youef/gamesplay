@@ -1,13 +1,15 @@
 import Phaser from 'phaser';
 import { Cmd } from '../systems/InputSystem';
 import { Sfx } from '../systems/AudioSystem';
+import { SaveSystem } from '../systems/SaveSystem';
+import { getSkin } from '../data/cosmetics';
 const A: Record<string, { f: number[]; r: number; loop?: boolean }> = {
   idle: { f: [0, 1, 0, 3], r: 3, loop: true }, walk: { f: [11, 12, 13, 14], r: 8, loop: true }, run: { f: [11, 12, 13, 14, 15, 16, 17, 18], r: 14, loop: true },
   jump: { f: [33], r: 1 }, djump: { f: [34], r: 1 }, fall: { f: [19], r: 1 }, land: { f: [26], r: 1 }, sit: { f: [23], r: 1 }, sleep: { f: [25], r: 1 },
   eat: { f: [10], r: 1 }, wave: { f: [2, 0], r: 4, loop: true }, celebrate: { f: [28, 2], r: 5, loop: true }, hurt: { f: [6], r: 1 }, interact: { f: [30], r: 1 },
 };
 export class Azz extends Phaser.Physics.Arcade.Sprite {
-  hp = 3; invul = 0; stun = 0; private coyote = 0; private buf = 0; private jumps = 0; private dashT = 0; private dashCd = 0; private shieldT = 0; private shieldCd = 0; private shielded = false; private groundPound = false; private idleT = 0; private landT = 0; private wasAir = false; private act = 0; private visualClock = 0; private scarf: Phaser.GameObjects.Image; private emblem: Phaser.GameObjects.Image; face = 1; frozen = false;
+  hp = 3; invul = 0; stun = 0; private coyote = 0; private buf = 0; private jumps = 0; private dashT = 0; private dashCd = 0; private shieldT = 0; private shieldCd = 0; private shielded = false; private groundPound = false; private idleT = 0; private landT = 0; private wasAir = false; private act = 0; private visualClock = 0; private scarf: Phaser.GameObjects.Image; private emblem: Phaser.GameObjects.Image; private skinTint = 0xffffff; face = 1; frozen = false;
   get isFireDashing() { return this.dashT > 0; }
   get hasShield() { return this.shielded; }
   get isGroundPounding() { return this.groundPound; }
@@ -19,15 +21,17 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
   }
   constructor(s: Phaser.Scene, x: number, y: number) {
     super(s, x, y, 'azz', 0); s.add.existing(this); s.physics.add.existing(this);
-    this.setOrigin(0.5, 1).setScale(0.62).setDepth(10); (this.body as Phaser.Physics.Arcade.Body).setSize(46, 112).setOffset(49, 22); this.setMaxVelocity(600, 900);
+    this.setOrigin(0.5, 1).setScale(0.62).setDepth(10);
+    const skin = getSkin(SaveSystem.data.equippedSkin || 'classic'); this.skinTint = skin.tint; this.setTint(skin.tint); (this.body as Phaser.Physics.Arcade.Body).setSize(46, 112).setOffset(49, 22); this.setMaxVelocity(600, 900);
     this.scarf = s.add.image(x - 12, y - 58, 'azz-scarf').setOrigin(0.12, 0.45).setScale(0.62).setDepth(9.85);
-    this.emblem = s.add.image(x + 3, y - 44, 'azz-emblem').setScale(0.62).setDepth(10.2);
+    this.emblem = s.add.image(x + 3, y - 44, 'azz-emblem').setScale(0.62).setTint(skin.emblem).setDepth(10.2);
+    this.scarf.setTint(skin.scarf);
     Azz.anims(s);
   }
   play2(k: string) { this.anims.play('azz-' + k, true); }
   hurt(fromX: number): boolean {
     if (this.invul > 0 || this.dashT > 0) return false;
-    if (this.shielded) { this.shielded = false; this.shieldT = 0; this.invul = 0.9; this.clearTint(); Sfx.dash(); this.emit('shield-break'); return false; }
+    if (this.shielded) { this.shielded = false; this.shieldT = 0; this.invul = 0.9; this.applySkinTint(); Sfx.dash(); this.emit('shield-break'); return false; }
     this.hp--; this.invul = 1.3; this.stun = 0.35; this.setTint(0xff8a78); Sfx.hurt();
     this.setVelocity(this.x < fromX ? -220 : 220, -300); this.dashT = 0; (this.body as Phaser.Physics.Arcade.Body).allowGravity = true; return true;
   }
@@ -85,6 +89,7 @@ export class Azz extends Phaser.Physics.Arcade.Sprite {
     this.setScale(0.62 * Phaser.Math.Linear(this.scaleX / 0.62, sx, Math.min(1, dt * 13)),
       0.62 * Phaser.Math.Linear(this.scaleY / 0.62, sy, Math.min(1, dt * 13)));
   }
+  private applySkinTint() { if (this.skinTint === 0xffffff) this.clearTint(); else this.setTint(this.skinTint); }
   private syncAccessories() {
     // Signature scarf and chest crest follow the hero with a light wind sway.
     const scarfX = this.x - this.face * 13;
