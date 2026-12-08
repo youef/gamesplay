@@ -168,7 +168,9 @@ for(const s of stars){if(!s.isEnabled())continue;s.rotation.y+=dt*1.8;s.position
 monster.position.x+=monsterDir*2.5*dt;if(monster.position.x>31||monster.position.x<17)monsterDir*=-1;monster.position.y=.7+Math.sin(time*5)*.12;monster.scaling.y=1+Math.sin(time*7)*.035;
 if(invulnerable>0){invulnerable-=dt;player.setEnabled(Math.floor(time*12)%2===0);}else{player.setEnabled(true);if(B.Vector3.Distance(player.position,monster.position)<1.65)damage();}
 clouds.forEach((c,i)=>{c.position.x+=dt*.35;if(c.position.x>75)c.position.x=-75;});
-if(!underground&&Math.hypot(player.position.x-caveCenter.x,player.position.z-caveCenter.z)<2.5){underground=true;player.position.set(-30,caveFloor+.65,30);vertical=0;grounded=true;show('دخلت الكهف السري تحت الأرض! استكشف البلورات وابحث عن بوابة الخروج.',4200);}\nif(underground&&Math.hypot(player.position.x+30,player.position.z-39)<2.5){underground=false;player.position.set(-30,.15,30);vertical=0;grounded=true;show('خرجت إلى سطح المملكة!',2500);}\nconst zone=underground?'الكهف السري تحت الأرض':player.position.z>36?'قلعة النجوم':player.position.z>12?'النهر والجسر':Math.abs(player.position.x)>30?'الغابة':player.position.z< -24?'مروج القرية':'ساحة القرية';document.getElementById('zone').textContent=zone;
+if(!underground&&Math.hypot(player.position.x-caveCenter.x,player.position.z-caveCenter.z)<2.5){underground=true;player.position.set(-30,caveFloor+.65,30);vertical=0;grounded=true;show('دخلت الكهف السري تحت الأرض! استكشف البلورات وابحث عن بوابة الخروج.',4200);
+if(underground&&Math.hypot(player.position.x+30,player.position.z-39)<2.5){underground=false;player.position.set(-30,.15,30);vertical=0;grounded=true;show('خرجت إلى سطح المملكة!',2500);
+const zone=underground?'الكهف السري تحت الأرض':player.position.z>36?'قلعة النجوم':player.position.z>12?'النهر والجسر':Math.abs(player.position.x)>30?'الغابة':player.position.z< -24?'مروج القرية':'ساحة القرية';document.getElementById('zone').textContent=zone;
 }
 let last=performance.now();engine.runRenderLoop(()=>{const now=performance.now(),dt=Math.min((now-last)/1000,.04);last=now;update(dt,now/1000);scene.render();});
 window.addEventListener('resize',()=>engine.resize());
