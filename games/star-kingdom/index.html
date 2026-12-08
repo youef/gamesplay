@@ -27,7 +27,7 @@ const canvas=document.getElementById('renderCanvas'),msg=document.getElementById
 if(!window.BABYLON){msg.textContent='تعذر تحميل Babylon.js. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.';return;}
 const B=BABYLON,engine=new B.Engine(canvas,true,{antialias:true,stencil:true,adaptToDeviceRatio:true}),scene=new B.Scene(engine);
 scene.clearColor=new B.Color4(.55,.82,.96,1);scene.fogMode=B.Scene.FOGMODE_LINEAR;scene.fogColor=new B.Color3(.55,.82,.96);scene.fogStart=65;scene.fogEnd=145;
-const camera=new B.FollowCamera('third person camera',new B.Vector3(0,8,-14),scene);camera.radius=13;camera.heightOffset=5.2;camera.cameraAcceleration=.06;camera.maxCameraSpeed=18;camera.rotationOffset=0;camera.lowerRadiusLimit=7;camera.upperRadiusLimit=22;// Camera is controlled only by the game: drag to orbit and wheel to zoom.\n
+const camera=new B.FollowCamera('third person camera',new B.Vector3(0,8,-14),scene);camera.radius=11.5;camera.heightOffset=4.4;camera.cameraAcceleration=.12;camera.maxCameraSpeed=24;camera.rotationOffset=180;camera.lowerRadiusLimit=7;camera.upperRadiusLimit=19;// Camera is controlled only by the game: drag to orbit and wheel to zoom.\n
 const hemi=new B.HemisphericLight('sky light',new B.Vector3(0,1,0),scene);hemi.intensity=.85;
 const sun=new B.DirectionalLight('sun',new B.Vector3(-.5,-1,.3),scene);sun.position=new B.Vector3(35,65,-30);sun.intensity=1;
 const shadowGen=new B.ShadowGenerator(1024,sun);shadowGen.useBlurExponentialShadowMap=true;shadowGen.blurKernel=16;
@@ -111,16 +111,47 @@ for(let i=0;i<56;i++){const x=-53+(i*17%105),z=-48+(i*29%95);if(Math.abs(x)<20&&
  // rocks, flowers and mushrooms to decorate ground
 for(let i=0;i<100;i++){const x=-56+(i*23%112),z=-55+(i*31%110);if(Math.abs(x)<19&&z<7)continue; if(i%3===0){const r=sphere('boulder',x,.35,z,1.3,M.stone2);r.scaling.set(1.3,.7,1);}else{cyl('flower stem',x,.35,z,.08,.55,M.leaf);sphere('flower head',x,.65,z,.35,i%2?M.flower:M.yellow);}}
 for(let i=0;i<24;i++){const x=-48+i*4,z=-8+(i%4)*3;cyl('fence stake',x,.8,z,.18,1.3,M.wood);if(i<23)box('fence rail',x+2,.95,z,4,.14,.14,M.trim);}
- // hero character model, built from separate 3D parts
+ // Hero: more human proportions, layered clothing, articulated limbs and expressive face.
 const player=new B.TransformNode('player root',scene);player.position.set(0,.15,-38);
-const body=new B.TransformNode('body pivot',scene);body.parent=player;body.position.y=1.1;
-box('blue tunic',0,0,0,.92,1.12,.62,M.blue,body);box('tunic hem',0,-.48,0,1.02,.16,.68,M.blueLight,body);box('red belt',0,-.26,-.33,.75,.15,.08,M.red,body);
-sphere('head',0,.87,0,.95,M.skin,body,new B.Vector3(1,.98,.92));sphere('hair cap',0,1.18,.02,1.02,M.hair,body,new B.Vector3(1,.5,.95));
-for(const x of [-.35,.35])sphere('hair lock',x,1.04,.02,.4,M.hair,body,new B.Vector3(.8,1,.8));
-for(const x of [-.19,.19]){sphere('eye white',x,.9,-.43,.19,M.white,body);sphere('pupil',x+.02,.9,-.52,.095,M.dark,body);}
-box('smile',0,.65,-.46,.2,.045,.03,M.red,body);box('neck scarf',0,.43,-.34,.62,.22,.15,M.red,body);const scarfTail=box('scarf tail',-.39,.18,-.28,.2,.55,.13,M.red,body);scarfTail.rotation.z=-.3;
-const arms=[],legs=[];for(const side of [-1,1]){const a=new B.TransformNode('arm joint',scene);a.parent=body;a.position.set(side*.58,.32,0);box('sleeve',0,-.27,0,.34,.65,.38,M.blue,a);sphere('hand',0,-.62,-.03,.34,M.skin,a);arms.push(a);
-const l=new B.TransformNode('leg joint',scene);l.parent=player;l.position.set(side*.24,.62,0);box('trousers',0,-.23,0,.35,.64,.4,M.pants,l);box('boot',0,-.55,-.08,.48,.28,.58,M.shoe,l);legs.push(l);}
+const body=new B.TransformNode('body pivot',scene);body.parent=player;body.position.y=1.12;
+const skinMat=M.skin;
+sphere('tailored tunic torso',0,.02,0,1,skinMat,body,new B.Vector3(.58,.78,.36)).material=M.blue;
+sphere('chest armor trim',0,.12,-.055,.94,M.blueLight,body,new B.Vector3(.59,.17,.37));
+box('royal tunic lower hem',0,-.48,0,1.02,.16,.66,M.blue,body);
+box('gold waist belt',0,-.32,-.345,.78,.13,.075,M.gold,body);
+box('belt buckle',0,-.32,-.395,.19,.19,.055,M.gold2,body);
+cyl('neck',0,.57,0,.28,.32,skinMat,body,12);
+sphere('human head',0,.98,-.015,.82,skinMat,body,new B.Vector3(.9,1.08,.88));
+for(const side of [-1,1])sphere('ear',side*.39,.96,-.01,.22,skinMat,body,new B.Vector3(.7,1,.65));
+sphere('hair crown',0,1.29,.025,.86,M.hair,body,new B.Vector3(1,.48,.96));
+for(let i=0;i<5;i++){const lock=sphere('sculpted hair lock',-.3+i*.15,1.19,-.29,.29,M.hair,body,new B.Vector3(.75,.55,.72));lock.rotation.z=(i-2)*-.12;}
+for(const x of [-.17,.17]){
+  sphere('eye socket',x,1.01,-.36,.19,M.skin,body,new B.Vector3(1,.85,.35));
+  sphere('bright eye',x,1.02,-.405,.115,M.white,body,new B.Vector3(.85,1,.55));
+  sphere('dark pupil',x+.015,1.015,-.458,.065,M.dark,body);
+  const brow=box('eyebrow',x,1.17,-.39,.19,.055,.045,M.hair,body);brow.rotation.z=x<0?-.12:.12;
+}
+sphere('nose',0,.94,-.43,.13,skinMat,body,new B.Vector3(.75,1,.8));
+const mouth=box('smile',0,.79,-.397,.2,.035,.025,M.red,body);
+box('royal scarf collar',0,.53,-.04,.58,.17,.43,M.red,body);
+const scarfTail=box('flowing scarf tail',-.42,.22,.02,.2,.56,.14,M.red,body);scarfTail.rotation.z=-.34;
+const arms=[],legs=[];
+for(const side of [-1,1]){
+  const shoulder=new B.TransformNode('shoulder joint',scene);shoulder.parent=body;shoulder.position.set(side*.52,.31,0);
+  sphere('shoulder guard',0,-.02,0,.43,M.blue,shoulder,new B.Vector3(.95,.9,.95));
+  cyl('upper arm',0,-.31,0,.27,.52,M.blue,shoulder,12);
+  sphere('elbow joint',0,-.58,0,.25,skinMat,shoulder);
+  cyl('forearm bracer',0,-.79,-.015,.23,.43,M.blueLight,shoulder,12);
+  sphere('hand',0,-1.04,-.045,.24,skinMat,shoulder,new B.Vector3(.9,1,.8));
+  arms.push(shoulder);
+  const hip=new B.TransformNode('hip joint',scene);hip.parent=player;hip.position.set(side*.23,.66,0);
+  cyl('upper leg trousers',0,-.22,0,.34,.52,M.pants,hip,12);
+  sphere('knee joint',0,-.49,0,.23,M.pants,hip);
+  cyl('lower leg trousers',0,-.69,0,.29,.45,M.pants,hip,12);
+  box('leather boot',0,-.94,-.09,.4,.24,.57,M.shoe,hip);
+  box('boot gold clasp',0,-.91,-.365,.2,.07,.025,M.gold,hip);
+  legs.push(hip);
+}
 player.getChildMeshes().forEach(m=>{m.isPickable=false;shadowGen.addShadowCaster(m);});
 camera.lockedTarget=player;
  // collectible stars
@@ -131,7 +162,7 @@ for(const x of [-.3,.3]){sphere('slime eye',x,.18,-.61,.24,M.white,monster);sphe
  // clouds over the world
 const clouds=[];for(let i=0;i<9;i++){const c=new B.TransformNode('cloud',scene);c.position.set(-55+i*14,22+(i%3)*2,35);for(let j=0;j<4;j++){const p=sphere('cloud puff',(j-1.5)*1.2,(j%2)*.4,0,2.5,M.cloud,c);p.scaling.set(1.3,.7,.8);}clouds.push(c);}
  // movement, keyboard, touch joystick and jump
-const input={x:0,z:0,jump:false},pressed={};let jumpQueued=false,vertical=0,grounded=true,score=0,lives=3,invulnerable=0,monsterDir=1,gameWon=false,underground=false;
+const input={x:0,z:0,jump:false},pressed={};let jumpQueued=false,vertical=0,grounded=true,moveVelocity=new B.Vector3(0,0,0),score=0,lives=3,invulnerable=0,monsterDir=1,gameWon=false,underground=false;
 window.addEventListener('keydown',e=>{pressed[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();});
 window.addEventListener('keyup',e=>pressed[e.key.toLowerCase()]=false);
 function holdButton(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('pressed');fn(true);});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,e=>{el.classList.remove('pressed');fn(false);}));}
@@ -159,11 +190,11 @@ function update(dt,time){if(gameWon)return;
 let kx=(pressed['d']||pressed['arrowright']?1:0)-(pressed['a']||pressed['arrowleft']?1:0),kz=(pressed['s']||pressed['arrowdown']?1:0)-(pressed['w']||pressed['arrowup']?1:0);
 let ix=B.Scalar.Clamp(kx+input.x,-1,1),iz=B.Scalar.Clamp(kz+input.z,-1,1);const mag=Math.hypot(ix,iz);if(mag>1){ix/=mag;iz/=mag;}
 const yaw=camera.rotationOffset*Math.PI/180,forward=new B.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new B.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-const move=right.scale(ix).add(forward.scale(-iz));if(move.lengthSquared()>.001){move.normalize();const speed=8.5;let nx=player.position.x+move.x*speed*dt,nz=player.position.z+move.z*speed*dt;
+const move=right.scale(ix).add(forward.scale(-iz));if(move.lengthSquared()>.001){move.normalize();const speed=7.8;moveVelocity.x=B.Scalar.Lerp(moveVelocity.x,move.x*speed,Math.min(1,dt*11));moveVelocity.z=B.Scalar.Lerp(moveVelocity.z,move.z*speed,Math.min(1,dt*11));let nx=player.position.x+moveVelocity.x*dt,nz=player.position.z+moveVelocity.z*dt;
 let blocked=false;if(!underground){for(const o of obstacles){if(Math.hypot(nx-o.x,nz-o.z)<o.r+.65){blocked=true;break;}}}
-if(!blocked){player.position.x=underground?B.Scalar.Clamp(nx,-43.5,-16.5):B.Scalar.Clamp(nx,-58,58);player.position.z=underground?B.Scalar.Clamp(nz,18.5,41.5):B.Scalar.Clamp(nz,-58,58);}player.rotation.y=Math.atan2(-move.x,-move.z);}
-if((jumpQueued||pressed[' ']||pressed['space'])&&grounded){vertical=10;grounded=false;}jumpQueued=false;vertical-=24*dt;player.position.y+=vertical*dt;const floorY=underground?caveFloor+.65:.15;if(player.position.y<=floorY){player.position.y=floorY;vertical=0;grounded=true;}
-const walking=move.lengthSquared()>.01,phase=time*10;legs[0].rotation.x=walking?Math.sin(phase)*.72:0;legs[1].rotation.x=walking?-Math.sin(phase)*.72:0;arms[0].rotation.x=walking?-Math.sin(phase)*.58:0;arms[1].rotation.x=walking?Math.sin(phase)*.58:0;body.rotation.z=walking?Math.sin(phase)*.025:0;
+if(!blocked){player.position.x=underground?B.Scalar.Clamp(nx,-43.5,-16.5):B.Scalar.Clamp(nx,-58,58);player.position.z=underground?B.Scalar.Clamp(nz,18.5,41.5):B.Scalar.Clamp(nz,-58,58);}else{moveVelocity.scaleInPlace(.25);}player.rotation.y=Math.atan2(-move.x,-move.z);}else{moveVelocity.scaleInPlace(Math.max(0,1-dt*9));}
+if((jumpQueued||pressed[' ']||pressed['space'])&&grounded){vertical=9.2;grounded=false;}jumpQueued=false;vertical-=21.5*dt;player.position.y+=vertical*dt;const floorY=underground?caveFloor+.65:.15;if(player.position.y<=floorY){player.position.y=floorY;vertical=0;grounded=true;}
+const walking=moveVelocity.lengthSquared()>.12,phase=time*9.5;const gait=walking?Math.sin(phase)*.58:0;legs[0].rotation.x=gait;legs[1].rotation.x=-gait;arms[0].rotation.x=-gait*.72;arms[1].rotation.x=gait*.72;body.rotation.z=walking?Math.sin(phase*2)*.035:0;body.position.y=1.12+(walking?Math.abs(Math.sin(phase*2))*.035:0)+(player.position.y>(underground?caveFloor+.7:.2)?.025:0);
 for(const s of stars){if(!s.isEnabled())continue;s.rotation.y+=dt*1.8;s.position.y+=Math.sin(time*2+s.position.x)*.002;if(B.Vector3.Distance(player.position,s.position)<1.55){s.setEnabled(false);score++;document.getElementById('coins').textContent=score;if(score===20){gameWon=true;show('مذهل! جمعت كل نجوم المملكة! ⭐🏆',6000);}}}
 monster.position.x+=monsterDir*2.5*dt;if(monster.position.x>31||monster.position.x<17)monsterDir*=-1;monster.position.y=.7+Math.sin(time*5)*.12;monster.scaling.y=1+Math.sin(time*7)*.035;
 if(invulnerable>0){invulnerable-=dt;player.setEnabled(Math.floor(time*12)%2===0);}else{player.setEnabled(true);if(B.Vector3.Distance(player.position,monster.position)<1.65)damage();}
