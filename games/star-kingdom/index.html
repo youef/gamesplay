@@ -160,8 +160,8 @@ let kx=(pressed['d']||pressed['arrowright']?1:0)-(pressed['a']||pressed['arrowle
 let ix=B.Scalar.Clamp(kx+input.x,-1,1),iz=B.Scalar.Clamp(kz+input.z,-1,1);const mag=Math.hypot(ix,iz);if(mag>1){ix/=mag;iz/=mag;}
 const yaw=camera.rotationOffset*Math.PI/180,forward=new B.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new B.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
 const move=right.scale(ix).add(forward.scale(-iz));if(move.lengthSquared()>.001){move.normalize();const speed=8.5;let nx=player.position.x+move.x*speed*dt,nz=player.position.z+move.z*speed*dt;
-let blocked=false;for(const o of obstacles){if(Math.hypot(nx-o.x,nz-o.z)<o.r+.65){blocked=true;break;}}
-if(!blocked){player.position.x=B.Scalar.Clamp(nx,-58,58);player.position.z=B.Scalar.Clamp(nz,-58,58);}player.rotation.y=Math.atan2(move.x,move.z);}
+let blocked=false;if(!underground){for(const o of obstacles){if(Math.hypot(nx-o.x,nz-o.z)<o.r+.65){blocked=true;break;}}}
+if(!blocked){player.position.x=underground?B.Scalar.Clamp(nx,-43.5,-16.5):B.Scalar.Clamp(nx,-58,58);player.position.z=underground?B.Scalar.Clamp(nz,18.5,41.5):B.Scalar.Clamp(nz,-58,58);}player.rotation.y=Math.atan2(move.x,move.z);}
 if((jumpQueued||pressed[' ']||pressed['space'])&&grounded){vertical=10;grounded=false;}jumpQueued=false;vertical-=24*dt;player.position.y+=vertical*dt;const floorY=underground?caveFloor+.65:.15;if(player.position.y<=floorY){player.position.y=floorY;vertical=0;grounded=true;}
 const walking=move.lengthSquared()>.01,phase=time*10;legs[0].rotation.x=walking?Math.sin(phase)*.72:0;legs[1].rotation.x=walking?-Math.sin(phase)*.72:0;arms[0].rotation.x=walking?-Math.sin(phase)*.58:0;arms[1].rotation.x=walking?Math.sin(phase)*.58:0;body.rotation.z=walking?Math.sin(phase)*.025:0;
 for(const s of stars){if(!s.isEnabled())continue;s.rotation.y+=dt*1.8;s.position.y+=Math.sin(time*2+s.position.x)*.002;if(B.Vector3.Distance(player.position,s.position)<1.55){s.setEnabled(false);score++;document.getElementById('coins').textContent=score;if(score===20){gameWon=true;show('مذهل! جمعت كل نجوم المملكة! ⭐🏆',6000);}}}
