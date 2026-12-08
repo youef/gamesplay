@@ -19,7 +19,7 @@
 <div id="hud"><div class="top"><div class="panel brand">⭐ مملكة النجوم 3D</div><div class="stats"><div class="panel stat">🪙 <span id="coins">0</span> / 20</div><div class="panel stat">❤️ <span id="lives">3</span></div><div class="panel stat">🧭 <span id="zone">ساحة القرية</span></div></div></div></div>
 <div id="message">عالم ثلاثي الأبعاد مفتوح! تحرك واستكشف واجمع النجوم.</div>
 <div id="controls"><div id="stickBase"><div id="stick"></div></div><div class="pad" id="keyboardPad"><button class="control" id="left">◀</button><button class="control" id="right">▶</button></div><div class="pad"><button class="control" id="jump">⬆</button></div></div>
-<div id="help">WASD أو الأسهم للحركة • Space للقفز • اسحب الشاشة لتدوير الكاميرا</div>
+<div id="help">WASD أو الأسهم للحركة • Space للقفز • اسحب الشاشة لتدوير الكاميرا • ادخل البوابة الذهبية للكهف</div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script>
 (()=> {
@@ -47,6 +47,40 @@ function shadow(mesh){mesh.receiveShadows=true;mesh.isPickable=false;return mesh
 const ground=box('huge grassy island',0,-.55,0,124,1.1,124,M.grass);ground.receiveShadows=true;ground.checkCollisions=true;
 for(let i=0;i<14;i++){const hill=sphere('mountain',-68+i*10,1.7,62,1,i%2?M.grass2:M.leaf,new B.TransformNode('hill',scene),new B.Vector3(7,4,3));}
  // winding stone paths
+ // Hidden underground cavern: a real second walkable level beneath the island.
+const caveCenter={x:-30,z:30},caveFloor=-12.5;
+const caveFloorMesh=box('underground cave floor',caveCenter.x,caveFloor,caveCenter.z,30,.8,24,M.stone2);
+const caveSoil=box('cave floor earth',caveCenter.x,caveFloor-.48,caveCenter.z,31,.18,25,M.soil);
+for(const [x,z,w,d] of [[-45,30,1,25],[-15,30,1,25],[-30,18,30,1],[-30,42,30,1]]) {
+  box('cavern rock wall',x,-8.5,z,w,8,d,M.stone2);
+}
+for(let i=0;i<18;i++){
+  const x=-43+(i*7%27),z=20+(i*11%20);
+  const crystal=cyl('glowing cave crystal',x,-10.1,z,.55,2.1,i%3===0?M.blueLight:M.gold2,null,5);
+  crystal.rotation.z=(i%2?.18:-.18);
+  const glow=sphere('crystal glow',x,-9.2,z,.55,i%3===0?M.glass:M.gold2);
+  glow.material.emissiveColor=new B.Color3(.18,.28,.4);
+}
+for(let i=0;i<22;i++){
+  const x=-43+(i*13%27),z=20+(i*17%20);
+  cyl('cave stalagmite',x,-11.25,z,.55+(i%3)*.2,2.5+(i%4)*.5,M.stone,null,6);
+}
+function cavePortal(x,y,z,material,label){
+  const ring=cyl(label+' portal ring',x,y,z,3.8,.35,material,null,16);
+  ring.rotation.x=Math.PI/2;
+  const core=sphere(label+' portal light',x,y,z,.9,material);
+  core.scaling.set(1,1,.25);
+  core.material.emissiveColor=new B.Color3(.25,.2,.08);
+}
+cavePortal(-30,.45,30,M.gold2,'surface cave entrance');
+cavePortal(-30,-11.25,39,M.glass,'underground exit');
+ // Cave entrance rocks and a clear signpost
+for(const side of [-1,1]){
+  const rock=sphere('entrance boulder',-30+side*2.7,.8,30,3.2,M.stone2);
+  rock.scaling.set(1,1.3,.8);
+}
+box('cave sign board',-34,2.2,29,.12,.8,1.8,M.wood);
+
 function pathTile(x,z,rot=0){const p=box('path tile',x,.04,z,2.2,.12,2,M.stone);p.rotation.y=rot;return p;}
 for(let z=-49;z<48;z+=2.4)pathTile(0,z,Math.sin(z)*.08);
 for(let x=-42;x<44;x+=2.5)pathTile(x,-12,Math.sin(x)*.06);
@@ -97,7 +131,7 @@ for(const x of [-.3,.3]){sphere('slime eye',x,.18,-.61,.24,M.white,monster);sphe
  // clouds over the world
 const clouds=[];for(let i=0;i<9;i++){const c=new B.TransformNode('cloud',scene);c.position.set(-55+i*14,22+(i%3)*2,35);for(let j=0;j<4;j++){const p=sphere('cloud puff',(j-1.5)*1.2,(j%2)*.4,0,2.5,M.cloud,c);p.scaling.set(1.3,.7,.8);}clouds.push(c);}
  // movement, keyboard, touch joystick and jump
-const input={x:0,z:0,jump:false},pressed={};let jumpQueued=false,vertical=0,grounded=true,score=0,lives=3,invulnerable=0,monsterDir=1,gameWon=false;
+const input={x:0,z:0,jump:false},pressed={};let jumpQueued=false,vertical=0,grounded=true,score=0,lives=3,invulnerable=0,monsterDir=1,gameWon=false,underground=false;
 window.addEventListener('keydown',e=>{pressed[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();});
 window.addEventListener('keyup',e=>pressed[e.key.toLowerCase()]=false);
 function holdButton(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('pressed');fn(true);});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,e=>{el.classList.remove('pressed');fn(false);}));}
@@ -118,8 +152,8 @@ window.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:f
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('gesturechange',e=>e.preventDefault());document.addEventListener('gestureend',e=>e.preventDefault());
 function show(t,ms=2400){msg.textContent=t;msg.style.opacity='1';clearTimeout(show.timer);show.timer=setTimeout(()=>msg.style.opacity='0',ms);}
-show('استكشف الخريطة ثلاثية الأبعاد! استخدم عصا اللمس أو WASD.',4300);
-function resetPlayer(){player.position.set(0,.15,-38);vertical=0;}
+show('استكشف العالم! مدخل الكهف السري خلف الصخور في الغابة اليسرى.',4300);
+function resetPlayer(){player.position.set(underground?-30:0,underground?caveFloor+.65:.15,underground?30:-38);vertical=0;}
 function damage(){if(invulnerable>0)return;lives--;document.getElementById('lives').textContent=lives;invulnerable=1.7;resetPlayer();if(lives<=0){lives=3;score=0;document.getElementById('lives').textContent=lives;document.getElementById('coins').textContent=score;stars.forEach(s=>s.setEnabled(true));show('بدأت محاولة جديدة! اجمع النجوم من جديد.',3200);}else show('انتبه! اصطدمت بالوحش وفقدت قلباً ❤️',1800);}
 function update(dt,time){if(gameWon)return;
 let kx=(pressed['d']||pressed['arrowright']?1:0)-(pressed['a']||pressed['arrowleft']?1:0),kz=(pressed['s']||pressed['arrowdown']?1:0)-(pressed['w']||pressed['arrowup']?1:0);
@@ -128,13 +162,13 @@ const yaw=camera.rotationOffset*Math.PI/180,forward=new B.Vector3(Math.sin(yaw),
 const move=right.scale(ix).add(forward.scale(-iz));if(move.lengthSquared()>.001){move.normalize();const speed=8.5;let nx=player.position.x+move.x*speed*dt,nz=player.position.z+move.z*speed*dt;
 let blocked=false;for(const o of obstacles){if(Math.hypot(nx-o.x,nz-o.z)<o.r+.65){blocked=true;break;}}
 if(!blocked){player.position.x=B.Scalar.Clamp(nx,-58,58);player.position.z=B.Scalar.Clamp(nz,-58,58);}player.rotation.y=Math.atan2(move.x,move.z);}
-if((jumpQueued||pressed[' ']||pressed['space'])&&grounded){vertical=10;grounded=false;}jumpQueued=false;vertical-=24*dt;player.position.y+=vertical*dt;if(player.position.y<=.15){player.position.y=.15;vertical=0;grounded=true;}
+if((jumpQueued||pressed[' ']||pressed['space'])&&grounded){vertical=10;grounded=false;}jumpQueued=false;vertical-=24*dt;player.position.y+=vertical*dt;const floorY=underground?caveFloor+.65:.15;if(player.position.y<=floorY){player.position.y=floorY;vertical=0;grounded=true;}
 const walking=move.lengthSquared()>.01,phase=time*10;legs[0].rotation.x=walking?Math.sin(phase)*.72:0;legs[1].rotation.x=walking?-Math.sin(phase)*.72:0;arms[0].rotation.x=walking?-Math.sin(phase)*.58:0;arms[1].rotation.x=walking?Math.sin(phase)*.58:0;body.rotation.z=walking?Math.sin(phase)*.025:0;
 for(const s of stars){if(!s.isEnabled())continue;s.rotation.y+=dt*1.8;s.position.y+=Math.sin(time*2+s.position.x)*.002;if(B.Vector3.Distance(player.position,s.position)<1.55){s.setEnabled(false);score++;document.getElementById('coins').textContent=score;if(score===20){gameWon=true;show('مذهل! جمعت كل نجوم المملكة! ⭐🏆',6000);}}}
 monster.position.x+=monsterDir*2.5*dt;if(monster.position.x>31||monster.position.x<17)monsterDir*=-1;monster.position.y=.7+Math.sin(time*5)*.12;monster.scaling.y=1+Math.sin(time*7)*.035;
 if(invulnerable>0){invulnerable-=dt;player.setEnabled(Math.floor(time*12)%2===0);}else{player.setEnabled(true);if(B.Vector3.Distance(player.position,monster.position)<1.65)damage();}
 clouds.forEach((c,i)=>{c.position.x+=dt*.35;if(c.position.x>75)c.position.x=-75;});
-const zone=player.position.z>36?'قلعة النجوم':player.position.z>12?'النهر والجسر':Math.abs(player.position.x)>30?'الغابة':player.position.z< -24?'مروج القرية':'ساحة القرية';document.getElementById('zone').textContent=zone;
+if(!underground&&Math.hypot(player.position.x-caveCenter.x,player.position.z-caveCenter.z)<2.5){underground=true;player.position.set(-30,caveFloor+.65,30);vertical=0;grounded=true;show('دخلت الكهف السري تحت الأرض! استكشف البلورات وابحث عن بوابة الخروج.',4200);}\nif(underground&&Math.hypot(player.position.x+30,player.position.z-39)<2.5){underground=false;player.position.set(-30,.15,30);vertical=0;grounded=true;show('خرجت إلى سطح المملكة!',2500);}\nconst zone=underground?'الكهف السري تحت الأرض':player.position.z>36?'قلعة النجوم':player.position.z>12?'النهر والجسر':Math.abs(player.position.x)>30?'الغابة':player.position.z< -24?'مروج القرية':'ساحة القرية';document.getElementById('zone').textContent=zone;
 }
 let last=performance.now();engine.runRenderLoop(()=>{const now=performance.now(),dt=Math.min((now-last)/1000,.04);last=now;update(dt,now/1000);scene.render();});
 window.addEventListener('resize',()=>engine.resize());
