@@ -5,7 +5,7 @@
 <title>Star Kingdom 3D — مملكة النجوم</title>
 <style>
 *{box-sizing:border-box; -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8bd5f3;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;overscroll-behavior:none}#renderCanvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;outline:0;touch-action:none}
-#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #142c42;font-weight:800}.top{display:flex;justify-content:space-between;align-items:flex-start;padding:12px;gap:8px}.panel{background:#102e50c9;border:2px solid #ffffff70;border-radius:16px;padding:8px 13px;backdrop-filter:blur(8px);box-shadow:0 5px 16px #16324c35}.brand{font-size:clamp(15px,3vw,21px)}.stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.stat{font-size:14px;white-space:nowrap}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #142c42;font-weight:800}.top{display:flex;justify-content:space-between;align-items:flex-start;padding:12px;gap:8px}.panel{background:#102e50c9;border:2px solid #ffffff70;border-radius:16px;padding:8px 13px;backdrop-filter:blur(8px);box-shadow:0 5px 16px #16324c35}.brand{font-size:clamp(15px,3vw,21px)}.stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}#staminaPanel{min-width:110px}.bar{height:7px;background:#ffffff55;border-radius:8px;overflow:hidden;margin-top:5px}.bar span{display:block;width:100%;height:100%;background:#7dffc0;border-radius:8px;transition:width .12s}.stat{font-size:14px;white-space:nowrap}
 #message{position:fixed;left:50%;top:15%;transform:translateX(-50%);background:#102e50e8;border:2px solid #fff9;border-radius:18px;padding:11px 18px;color:#fff;font-weight:800;text-align:center;pointer-events:none;max-width:90%;transition:opacity .4s}
 #controls{position:fixed;inset:auto 0 15px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none;direction:ltr}.pad{display:flex;gap:12px;align-items:end}.control{pointer-events:auto;border:2px solid #ffffffb5;background:#163b61c9;color:white;border-radius:22px;width:66px;height:66px;font-size:26px;font-weight:900;box-shadow:0 5px 0 #0b2542;backdrop-filter:blur(6px);user-select:none;-webkit-user-select:none;touch-action:none}.control:active,.control.pressed{transform:translateY(4px);box-shadow:0 1px 0 #0b2542;background:#2c6998}
 #stickBase{pointer-events:auto;width:138px;height:138px;border-radius:50%;border:2px solid #ffffff80;background:#153b5c55;position:relative;touch-action:none;display:none}#stick{position:absolute;width:58px;height:58px;left:38px;top:38px;border-radius:50%;background:#ffffffb8;border:2px solid #fff;box-shadow:0 3px 12px #09233b66}
@@ -16,10 +16,10 @@
 </head>
 <body>
 <canvas id="renderCanvas"></canvas>
-<div id="hud"><div class="top"><div class="panel brand">⭐ مملكة النجوم 3D</div><div class="stats"><div class="panel stat">🪙 <span id="coins">0</span> / 20</div><div class="panel stat">❤️ <span id="lives">3</span></div><div class="panel stat">🧭 <span id="zone">ساحة القرية</span></div></div></div></div>
+<div id="hud"><div class="top"><div class="panel brand">⭐ مملكة النجوم 3D</div><div class="stats"><div class="panel stat">🪙 <span id="coins">0</span> / 20</div><div class="panel stat">❤️ <span id="lives">3</span></div><div class="panel stat">🧭 <span id="zone">ساحة القرية</span></div><div class="panel stat" id="staminaPanel">⚡ طاقة<div class="bar"><span id="staminaBar"></span></div></div></div></div></div>
 <div id="message">عالم ثلاثي الأبعاد مفتوح! تحرك واستكشف واجمع النجوم.</div>
-<div id="controls"><div id="stickBase"><div id="stick"></div></div><div class="pad" id="keyboardPad"><button class="control" id="left">◀</button><button class="control" id="right">▶</button></div><div class="pad"><button class="control" id="jump">⬆</button></div></div>
-<div id="help">WASD أو الأسهم للحركة • Space للقفز • اسحب الشاشة لتدوير الكاميرا • ادخل البوابة الذهبية للكهف</div>
+<div id="controls"><div id="stickBase"><div id="stick"></div></div><div class="pad" id="keyboardPad"><button class="control" id="left">◀</button><button class="control" id="right">▶</button></div><div class="pad"><button class="control action" id="attack">⚔</button><button class="control" id="jump">⬆</button></div></div>
+<div id="help">WASD أو الأسهم للحركة • Space للقفز • Shift للركض • E للهجوم • اسحب الشاشة لتدوير الكاميرا • ادخل البوابة الذهبية للكهف</div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script>
 (()=> {
@@ -152,7 +152,7 @@ for(const side of [-1,1]){
   box('boot gold clasp',0,-.91,-.365,.2,.07,.025,M.gold,hip);
   legs.push(hip);
 }
-player.getChildMeshes().forEach(m=>{m.isPickable=false;shadowGen.addShadowCaster(m);});
+const swordGrip=box('sword leather grip',0,-1.03,-.23,.13,.34,.13,M.wood,arms[1]);const swordGuard=box('sword gold guard',0,-1.22,-.23,.48,.09,.13,M.gold,arms[1]);const swordBlade=box('silver star blade',0,-1.58,-.23,.22,.68,.075,M.white,arms[1]);const swordTip=cyl('sword point',0,-1.94,-.23,.22,.22,M.blueLight,arms[1],4);swordTip.rotation.z=Math.PI;player.getChildMeshes().forEach(m=>{m.isPickable=false;shadowGen.addShadowCaster(m);});
 camera.lockedTarget=player;
  // collectible stars
 const stars=[];for(let i=0;i<20;i++){const x=-42+(i*19%85),z=-43+(i*27%88);const group=new B.TransformNode('star pickup',scene);group.position.set(x,1.35+(i%3)*.35,z);const star=B.MeshBuilder.CreatePolyhedron('star',{type:2,size:.65},scene);star.parent=group;star.material=M.gold;const glint=sphere('star glint',0,0,-.2,.2,M.gold2,group);stars.push(group);}
@@ -162,11 +162,11 @@ for(const x of [-.3,.3]){sphere('slime eye',x,.18,-.61,.24,M.white,monster);sphe
  // clouds over the world
 const clouds=[];for(let i=0;i<9;i++){const c=new B.TransformNode('cloud',scene);c.position.set(-55+i*14,22+(i%3)*2,35);for(let j=0;j<4;j++){const p=sphere('cloud puff',(j-1.5)*1.2,(j%2)*.4,0,2.5,M.cloud,c);p.scaling.set(1.3,.7,.8);}clouds.push(c);}
  // movement, keyboard, touch joystick and jump
-const input={x:0,z:0,jump:false},pressed={};let jumpQueued=false,vertical=0,grounded=true,moveVelocity=new B.Vector3(0,0,0),score=0,lives=3,invulnerable=0,monsterDir=1,gameWon=false,underground=false;
+const input={x:0,z:0,jump:false},pressed={};let jumpQueued=false,vertical=0,grounded=true,jumpsUsed=0,moveVelocity=new B.Vector3(0,0,0),score=0,lives=3,invulnerable=0,monsterDir=1,gameWon=false,underground=false,stamina=100,attackQueued=false,attackCooldown=0,attackAnim=0,monsterHP=3,monsterDefeated=false;
 window.addEventListener('keydown',e=>{pressed[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();});
 window.addEventListener('keyup',e=>pressed[e.key.toLowerCase()]=false);
 function holdButton(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('pressed');fn(true);});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,e=>{el.classList.remove('pressed');fn(false);}));}
-holdButton('left',v=>input.x=v?-1:(input.x<0?0:input.x));holdButton('right',v=>input.x=v?1:(input.x>0?0:input.x));holdButton('jump',v=>{if(v)jumpQueued=true;});
+holdButton('left',v=>input.x=v?-1:(input.x<0?0:input.x));holdButton('right',v=>input.x=v?1:(input.x>0?0:input.x));holdButton('jump',v=>{if(v)jumpQueued=true;});holdButton('attack',v=>{if(v)attackQueued=true;});
 const base=document.getElementById('stickBase'),stick=document.getElementById('stick');let stickId=null;
 base.addEventListener('pointerdown',e=>{stickId=e.pointerId;base.setPointerCapture(stickId);moveStick(e);});
 base.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e);});
@@ -190,14 +190,14 @@ function update(dt,time){if(gameWon)return;
 let kx=(pressed['d']||pressed['arrowright']?1:0)-(pressed['a']||pressed['arrowleft']?1:0),kz=(pressed['s']||pressed['arrowdown']?1:0)-(pressed['w']||pressed['arrowup']?1:0);
 let ix=B.Scalar.Clamp(kx+input.x,-1,1),iz=B.Scalar.Clamp(kz+input.z,-1,1);const mag=Math.hypot(ix,iz);if(mag>1){ix/=mag;iz/=mag;}
 const yaw=camera.rotationOffset*Math.PI/180,forward=new B.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new B.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-const move=right.scale(ix).add(forward.scale(-iz));if(move.lengthSquared()>.001){move.normalize();const speed=7.8;moveVelocity.x=B.Scalar.Lerp(moveVelocity.x,move.x*speed,Math.min(1,dt*11));moveVelocity.z=B.Scalar.Lerp(moveVelocity.z,move.z*speed,Math.min(1,dt*11));let nx=player.position.x+moveVelocity.x*dt,nz=player.position.z+moveVelocity.z*dt;
+const move=right.scale(ix).add(forward.scale(-iz));const sprinting=pressed['shift']&&mag>.1&&stamina>1;if(sprinting)stamina=Math.max(0,stamina-27*dt);else stamina=Math.min(100,stamina+17*dt);document.getElementById('staminaBar').style.width=stamina+'%';if(move.lengthSquared()>.001){move.normalize();const speed=sprinting?12.2:7.8;moveVelocity.x=B.Scalar.Lerp(moveVelocity.x,move.x*speed,Math.min(1,dt*11));moveVelocity.z=B.Scalar.Lerp(moveVelocity.z,move.z*speed,Math.min(1,dt*11));let nx=player.position.x+moveVelocity.x*dt,nz=player.position.z+moveVelocity.z*dt;
 let blocked=false;if(!underground){for(const o of obstacles){if(Math.hypot(nx-o.x,nz-o.z)<o.r+.65){blocked=true;break;}}}
 if(!blocked){player.position.x=underground?B.Scalar.Clamp(nx,-43.5,-16.5):B.Scalar.Clamp(nx,-58,58);player.position.z=underground?B.Scalar.Clamp(nz,18.5,41.5):B.Scalar.Clamp(nz,-58,58);}else{moveVelocity.scaleInPlace(.25);}player.rotation.y=Math.atan2(-move.x,-move.z);}else{moveVelocity.scaleInPlace(Math.max(0,1-dt*9));}
-if((jumpQueued||pressed[' ']||pressed['space'])&&grounded){vertical=9.2;grounded=false;}jumpQueued=false;vertical-=21.5*dt;player.position.y+=vertical*dt;const floorY=underground?caveFloor+.65:.15;if(player.position.y<=floorY){player.position.y=floorY;vertical=0;grounded=true;}
-const walking=moveVelocity.lengthSquared()>.12,phase=time*9.5;const gait=walking?Math.sin(phase)*.58:0;legs[0].rotation.x=gait;legs[1].rotation.x=-gait;arms[0].rotation.x=-gait*.72;arms[1].rotation.x=gait*.72;body.rotation.z=walking?Math.sin(phase*2)*.035:0;body.position.y=1.12+(walking?Math.abs(Math.sin(phase*2))*.035:0)+(player.position.y>(underground?caveFloor+.7:.2)?.025:0);
-for(const s of stars){if(!s.isEnabled())continue;s.rotation.y+=dt*1.8;s.position.y+=Math.sin(time*2+s.position.x)*.002;if(B.Vector3.Distance(player.position,s.position)<1.55){s.setEnabled(false);score++;document.getElementById('coins').textContent=score;if(score===20){gameWon=true;show('مذهل! جمعت كل نجوم المملكة! ⭐🏆',6000);}}}
-monster.position.x+=monsterDir*2.5*dt;if(monster.position.x>31||monster.position.x<17)monsterDir*=-1;monster.position.y=.7+Math.sin(time*5)*.12;monster.scaling.y=1+Math.sin(time*7)*.035;
-if(invulnerable>0){invulnerable-=dt;player.setEnabled(Math.floor(time*12)%2===0);}else{player.setEnabled(true);if(B.Vector3.Distance(player.position,monster.position)<1.65)damage();}
+if(jumpQueued||pressed[' ']||pressed['space']){if(grounded||jumpsUsed<2){vertical=jumpsUsed===0?9.2:8.1;grounded=false;jumpsUsed++;}}jumpQueued=false;vertical-=21.5*dt;player.position.y+=vertical*dt;const floorY=underground?caveFloor+.65:.15;if(player.position.y<=floorY){player.position.y=floorY;vertical=0;grounded=true;jumpsUsed=0;}
+const walking=moveVelocity.lengthSquared()>.12,phase=time*(sprinting?13:9.5);const gait=walking?Math.sin(phase)*.58:0;legs[0].rotation.x=gait;legs[1].rotation.x=-gait;arms[0].rotation.x=-gait*.72;arms[1].rotation.x=gait*.72;body.rotation.z=walking?Math.sin(phase*2)*.035:0;body.position.y=1.12+(walking?Math.abs(Math.sin(phase*2))*.035:0)+(player.position.y>(underground?caveFloor+.7:.2)?.025:0);
+attackCooldown=Math.max(0,attackCooldown-dt);attackAnim=Math.max(0,attackAnim-dt);if(attackQueued||pressed['e']){if(attackCooldown<=0){attackCooldown=.48;attackAnim=.22;if(!monsterDefeated&&B.Vector3.Distance(player.position,monster.position)<3.4){monsterHP--;if(monsterHP<=0){monsterDefeated=true;monster.setEnabled(false);show('انتصرت على وحش الغابة! ⚔️✨',3200);}else show('ضربة قوية! بقي للوحش '+monsterHP+' نقاط.',1300);}}}attackQueued=false;arms[1].rotation.x=attackAnim>0?-1.75:(walking?gait*.72:0);for(const s of stars){if(!s.isEnabled())continue;s.rotation.y+=dt*1.8;s.position.y+=Math.sin(time*2+s.position.x)*.002;if(B.Vector3.Distance(player.position,s.position)<1.55){s.setEnabled(false);score++;document.getElementById('coins').textContent=score;if(score===20){gameWon=true;show('مذهل! جمعت كل نجوم المملكة! ⭐🏆',6000);}}}
+if(!monsterDefeated){monster.position.x+=monsterDir*2.5*dt;if(monster.position.x>31||monster.position.x<17)monsterDir*=-1;monster.position.y=.7+Math.sin(time*5)*.12;monster.scaling.y=1+Math.sin(time*7)*.035;}
+if(invulnerable>0){invulnerable-=dt;player.setEnabled(Math.floor(time*12)%2===0);}else{player.setEnabled(true);if(!monsterDefeated&&B.Vector3.Distance(player.position,monster.position)<1.65)damage();}
 clouds.forEach((c,i)=>{c.position.x+=dt*.35;if(c.position.x>75)c.position.x=-75;});
 if(!underground&&Math.hypot(player.position.x-caveCenter.x,player.position.z-caveCenter.z)<2.5){
   underground=true;player.position.set(-30,caveFloor+.65,30);vertical=0;grounded=true;
