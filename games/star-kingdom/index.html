@@ -108,10 +108,15 @@ base.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e);})
 function moveStick(e){const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=43,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}stick.style.left=(40+dx)+'px';stick.style.top=(40+dy)+'px';input.x=dx/max;input.z=dy/max;}
 function releaseStick(e){if(e.pointerId!==stickId)return;stickId=null;stick.style.left='38px';stick.style.top='38px';input.x=0;input.z=0;}
 base.addEventListener('pointerup',releaseStick);base.addEventListener('pointercancel',releaseStick);
-let drag=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,y:e.clientY};});
-canvas.addEventListener('pointermove',e=>{if(drag){camera.rotationOffset+=(drag.x-e.clientX)*.35;camera.rotationOffset=(camera.rotationOffset%360+360)%360;drag.x=e.clientX;drag.y=e.clientY;}});
-window.addEventListener('pointerup',()=>drag=null);
-canvas.addEventListener('wheel',e=>{camera.radius=B.Scalar.Clamp(camera.radius+Math.sign(e.deltaY),7,22);});
+let drag=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};});
+canvas.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){camera.rotationOffset+=(drag.x-e.clientX)*.35;camera.rotationOffset=(camera.rotationOffset%360+360)%360;drag.x=e.clientX;drag.y=e.clientY;}});
+window.addEventListener('pointerup',e=>{if(drag&&drag.id===e.pointerId)drag=null;});
+canvas.addEventListener('wheel',e=>{e.preventDefault();camera.radius=B.Scalar.Clamp(camera.radius+Math.sign(e.deltaY),7,22);},{passive:false});
+// Prevent accidental browser zoom or clipboard shortcuts from changing the game layout.
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(['+','=','-','0','c','x','v'].includes(e.key.toLowerCase()))){e.preventDefault();}},true);
+window.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('gesturechange',e=>e.preventDefault());document.addEventListener('gestureend',e=>e.preventDefault());
 function show(t,ms=2400){msg.textContent=t;msg.style.opacity='1';clearTimeout(show.timer);show.timer=setTimeout(()=>msg.style.opacity='0',ms);}
 show('استكشف الخريطة ثلاثية الأبعاد! استخدم عصا اللمس أو WASD.',4300);
 function resetPlayer(){player.position.set(0,.15,-38);vertical=0;}
