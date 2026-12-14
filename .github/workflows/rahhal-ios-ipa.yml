@@ -1,0 +1,76 @@
+name: Build unsigned RAHHAL iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "rahhal-build-*"
+    tags:
+      - "rahhal-v*"
+
+jobs:
+  export-ipa:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Prepare export preset
+        working-directory: rahhal-3d-ios
+        run: |
+          test -f export_presets.cfg || cp export_presets.cfg.example export_presets.cfg
+          mkdir -p build
+          if [ -n "${IOS_TEAM_ID:-}" ]; then
+            sed -i '' "s/ABCDE12XYZ/$IOS_TEAM_ID/g" export_presets.cfg
+          fi
+
+      - name: Export Xcode project with Godot
+        working-directory: rahhal-3d-ios
+        run: |
+          godot --headless --path . --export-release "iOS" build/RAHHAL.zip
+          mkdir -p build/ios-export
+          unzip -q build/RAHHAL.zip -d build/ios-export
+          PROJECT="$(find build/ios-export -name '*.xcodeproj' -print -quit)"
+          test -n "$PROJECT" || { echo "::error::Godot did not generate an Xcode project."; exit 1; }
+          echo "XCODE_PROJECT=$PWD/$PROJECT" >> "$GITHUB_ENV"
+          echo "XCODE_SCHEME=$(basename "$PROJECT" .xcodeproj)" >> "$GITHUB_ENV"
+
+      - name: Build unsigned iOS archive
+        working-directory: rahhal-3d-ios
+        run: |
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/RAHHAL.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+
+      - name: Package unsigned IPA
+        working-directory: rahhal-3d-ios
+        run: |
+          APP_PATH="$(find build/RAHHAL.xcarchive/Products/Applications -name '*.app' -print -quit)"
+          test -n "$APP_PATH" || { echo "::error::No .app found in the Xcode archive."; exit 1; }
+          mkdir -p build/package/Payload
+          cp -R "$APP_PATH" build/package/Payload/
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent build/package/Payload build/RAHHAL.ipa
+          unzip -l build/RAHHAL.ipa | grep -E 'Payload/[^/]+\.app/Info.plist$'
+          test -s build/RAHHAL.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAHHAL-iOS-unsigned-IPA
+          path: rahhal-3d-ios/build/RAHHAL.ipa
+          if-no-files-found: error
+          retention-days: 14
