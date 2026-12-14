@@ -1,5 +1,6 @@
-; Copy to export_presets.cfg and configure in Godot Editor.
-; Do not commit signing certificates, private keys, or provisioning profiles.
+; Unsigned iOS build profile matching the AL EZZ TV packaging approach.
+; Replace the placeholder Team ID with your 10-character Apple Team ID if available.
+; No certificates or provisioning profiles are required for this unsigned IPA.
 [preset.0]
 name="iOS"
 platform="iOS"
@@ -9,18 +10,22 @@ custom_features=""
 export_filter="all_resources"
 include_filter=""
 exclude_filter=""
-export_path="build/RAHHAL.ipa"
+export_path="build/RAHHAL.zip"
 encryption_include_filters=""
 encryption_exclude_filters=""
 encrypt_pck=false
 encrypt_directory=false
 
 [preset.0.options]
-application/app_store_team_id=""
-application/bundle_identifier="com.example.rahhal"
+application/app_store_team_id="ABCDE12XYZ"
+application/bundle_identifier="com.youef.rahhal.ios"
 application/signature=""
-application/short_version="1.0"
-application/version="1"
-application/launch_screens=""
-application/allow_high_end_gfx=true
+application/short_version="1.0.217"
+application/version="217"
+application/min_ios_version="15.0"
+application/export_project_only=true
+application/code_sign_identity_debug=""
+application/code_sign_identity_release=""
+application/provisioning_profile_uuid_debug=""
+application/provisioning_profile_uuid_release=""
 architectures/arm64=true
