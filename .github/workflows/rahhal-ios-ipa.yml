@@ -15,11 +15,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Godot
+      - name: Install Godot and matching export templates
         uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.3.0
           use-dotnet: false
+          include-templates: true
+
+      - name: Verify iOS export template
+        run: |
+          TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/4.3.stable"
+          test -s "$TEMPLATE_DIR/ios.zip" || { echo "::error::Godot 4.3 iOS export template was not installed."; ls -la "$TEMPLATE_DIR" || true; exit 1; }
 
       - name: Prepare export preset
         working-directory: rahhal-3d-ios
@@ -33,7 +39,9 @@ jobs:
       - name: Export Xcode project with Godot
         working-directory: rahhal-3d-ios
         run: |
+          godot --headless --path . --editor --quit
           godot --headless --path . --export-release "iOS" build/RAHHAL.zip
+          test -s build/RAHHAL.zip || { echo "::error::Godot did not create the iOS export archive."; exit 1; }
           mkdir -p build/ios-export
           unzip -q build/RAHHAL.zip -d build/ios-export
           PROJECT="$(find build/ios-export -name '*.xcodeproj' -print -quit)"
