@@ -34,7 +34,7 @@ jobs:
           godot --headless --path . --export-release "iOS" build/RAHHAL.zip
           mkdir -p build/ios-export
           unzip -q build/RAHHAL.zip -d build/ios-export
-          PROJECT="$(find build/ios-export -name '*.xcodeproj' -maxdepth 5 -print -quit)"
+          PROJECT="$(find build/ios-export -name '*.xcodeproj' -print -quit)"
           test -n "$PROJECT" || { echo "::error::Godot did not generate an Xcode project."; exit 1; }
           echo "XCODE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
           echo "XCODE_SCHEME=$(basename "$PROJECT" .xcodeproj)" >> "$GITHUB_ENV"
@@ -55,7 +55,7 @@ jobs:
 
       - name: Package unsigned IPA
         run: |
-          APP_PATH="$(find build/RAHHAL.xcarchive/Products/Applications -maxdepth 1 -name '*.app' -print -quit)"
+          APP_PATH="$(find build/RAHHAL.xcarchive/Products/Applications -name '*.app' -print -quit)"
           test -n "$APP_PATH" || { echo "::error::No .app found in the Xcode archive."; exit 1; }
           mkdir -p build/package/Payload
           cp -R "$APP_PATH" build/package/Payload/
