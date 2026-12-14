@@ -1,0 +1,26 @@
+; Copy to export_presets.cfg and configure in Godot Editor.
+; Do not commit signing certificates, private keys, or provisioning profiles.
+[preset.0]
+name="iOS"
+platform="iOS"
+runnable=true
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter=""
+exclude_filter=""
+export_path="build/RAHHAL.ipa"
+encryption_include_filters=""
+encryption_exclude_filters=""
+encrypt_pck=false
+encrypt_directory=false
+
+[preset.0.options]
+application/app_store_team_id=""
+application/bundle_identifier="com.example.rahhal"
+application/signature=""
+application/short_version="1.0"
+application/version="1"
+application/launch_screens=""
+application/allow_high_end_gfx=true
+architectures/arm64=true

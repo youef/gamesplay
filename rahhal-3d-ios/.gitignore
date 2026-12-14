@@ -1,0 +1,8 @@
+/.godot/
+/.export/
+/build/
+export_presets.cfg
+*.mobileprovision
+*.p12
+*.cer
+*.pem
