@@ -73,7 +73,7 @@ func _input(event: InputEvent) -> void:
                 look_touch = -1
     elif event is InputEventScreenDrag:
         if event.index == joystick_touch:
-            var delta := (event.position - joystick_origin) / 65.0
+            var delta: Vector2 = (event.position - joystick_origin) / 65.0
             player.set_mobile_move(Vector2(clamp(delta.x, -1, 1), clamp(delta.y, -1, 1)))
         elif event.index == look_touch:
             player.set_mobile_look(event.relative)
