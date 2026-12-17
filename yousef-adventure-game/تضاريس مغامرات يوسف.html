@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head>
+<head><base href="https://youef.github.io/gamesplay/yousef-adventure-game/"><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تضاريس مغامرات يوسف</title>
@@ -15,11 +15,26 @@
  const replace=(a,b)=>{if(!html.includes(a))throw new Error('تعذر العثور على موضع دمج الشخصية');html=html.replace(a,b)};
  replace('<head>','<head><base href="https://youef.github.io/gamesplay/yousef-adventure-game/">');
  replace("const loadGLB=async s=>{const u=await gunz(s);return new Promise((res,rej)=>new THREE.GLTFLoader().parse(u.buffer,'',res,rej))};",
- "const loadGLB=async s=>{const u=await gunz(s);return new Promise((res,rej)=>new THREE.GLTFLoader().parse(u.buffer,'',res,rej))};\nconst loadGLBURL=url=>new Promise((res,rej)=>new THREE.GLTFLoader().load(url,res,undefined,rej));");
+ "const loadGLB=async s=>{const u=await gunz(s);return new Promise((res,rej)=>new THREE.GLTFLoader().parse(u.buffer,'',res,rej))};\nconst loadGLBURL=url=>new Promise((res,rej)=>new THREE.GLTFLoader().load(url,res,undefined,rej));
+const loadFBXFromZip=async url=>{
+ const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('تعذر تحميل ملف الشخصية المضغوط');
+ const zip=await response.arrayBuffer(),view=new DataView(zip),bytes=new Uint8Array(zip);
+ const findEntry=name=>{for(let p=0;p<bytes.length-30;){if(view.getUint32(p,true)!==0x04034b50){p++;continue}
+  const method=view.getUint16(p+8,true),size=view.getUint32(p+18,true),nl=view.getUint16(p+26,true),el=view.getUint16(p+28,true);
+  const fileName=new TextDecoder().decode(bytes.slice(p+30,p+30+nl)),start=p+30+nl+el;
+  if(fileName===name){if(method!==0)throw new Error('صيغة ضغط الشخصية غير مدعومة');return bytes.slice(start,start+size)}p=start+size;
+ }throw new Error('الملف غير موجود داخل ZIP: '+name)};
+ const fbxBytes=findEntry('source/Low Poly Boy No Rig.fbx'),texBytes=findEntry('textures/internal_ground_ao_texture.jpeg');
+ const fbxURL=URL.createObjectURL(new Blob([fbxBytes],{type:'application/octet-stream'})),texURL=URL.createObjectURL(new Blob([texBytes],{type:'image/jpeg'}));
+ const manager=new THREE.LoadingManager();manager.setURLModifier(u=>u.toLowerCase().includes('internal_ground_ao_texture.jpeg')?texURL:u);
+ try{return await new Promise((resolve,reject)=>new THREE.FBXLoader(manager).load(fbxURL,resolve,undefined,reject))}
+ finally{URL.revokeObjectURL(fbxURL);setTimeout(()=>URL.revokeObjectURL(texURL),60000)}
+};");
  replace("const [texI,maskI,gC,gT,gTw,gTr,gN,gBd,gEc,gD1,gPl,gMd]=await Promise.all([loadImg(TEX),loadImg(MASK),loadGLB(G_CHAR),loadGLB(G_TRUCK),loadGLB(G_TOWER),loadGLB(G_TREES),loadGLB(G_NISSAN),loadGLB(G_BED),loadGLB(G_ECO),loadGLB(G_DAY1),loadGLB(G_PAL),loadGLB(G_MED)]);",
- "const [texI,maskI,gC,gKid,gT,gTw,gTr,gN,gBd,gEc,gD1,gPl,gMd]=await Promise.all([loadImg(TEX),loadImg(MASK),loadGLB(G_CHAR),loadGLBURL('./boy_character_-_cartoon.glb'),loadGLB(G_TRUCK),loadGLB(G_TOWER),loadGLB(G_TREES),loadGLB(G_NISSAN),loadGLB(G_BED),loadGLB(G_ECO),loadGLB(G_DAY1),loadGLB(G_PAL),loadGLB(G_MED)]);");
+ "const [texI,maskI,gC,gKid,gT,gTw,gTr,gN,gBd,gEc,gD1,gPl,gMd]=await Promise.all([loadImg(TEX),loadImg(MASK),loadGLB(G_CHAR),loadFBXFromZip('./character-boy-base-mesh-lowpoly-3d-model.zip'),loadGLB(G_TRUCK),loadGLB(G_TOWER),loadGLB(G_TREES),loadGLB(G_NISSAN),loadGLB(G_BED),loadGLB(G_ECO),loadGLB(G_DAY1),loadGLB(G_PAL),loadGLB(G_MED)]);");
  replace("const player=new THREE.Group(),cs=gC.scene;{cs.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(cs),k=1.75/Math.max(.5,bb.max.y-bb.min.y);cs.scale.setScalar(k);cs.position.y=-bb.min.y*k;cs.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});player.add(cs);scene.add(player)}",
- "const player=new THREE.Group(),cs=gC.scene,kid=gKid.scene;{cs.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(cs),k=1.75/Math.max(.5,bb.max.y-bb.min.y);cs.scale.setScalar(k);cs.position.y=-bb.min.y*k;cs.visible=false;cs.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});kid.updateMatrixWorld(true);const kb=new THREE.Box3().setFromObject(kid),ks=1.75/Math.max(.01,kb.max.y-kb.min.y),kc=kb.getCenter(new THREE.Vector3());kid.scale.setScalar(ks);kid.position.set(-kc.x*ks,-kb.min.y*ks,-kc.z*ks);kid.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true}}});player.add(cs,kid);scene.add(player)}");
+ "const player=new THREE.Group(),cs=gC.scene,kid=gKid;{cs.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(cs),k=1.75/Math.max(.5,bb.max.y-bb.min.y);cs.scale.setScalar(k);cs.position.y=-bb.min.y*k;cs.visible=false;cs.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});kid.updateMatrixWorld(true);const kb=new THREE.Box3().setFromObject(kid),ks=1.75/Math.max(.01,kb.max.y-kb.min.y),kc=kb.getCenter(new THREE.Vector3());kid.scale.setScalar(ks);kid.position.set(-kc.x*ks,-kb.min.y*ks,-kc.z*ks);kid.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true}}});player.add(cs,kid);kid.userData.baseY=kid.position.y;kid.userData.phase=0;scene.add(player)}");
+ replace("if(S.car)drive(S.car,dt,f,r);else walk(dt,f,r);","if(S.car)drive(S.car,dt,f,r);else walk(dt,f,r);\n const moving=!S.car&&Math.hypot(f,r)>.08,fast=moving&&(S.run||keys.ShiftLeft),air=!S.car&&S.y>hAt(S.x,S.z)+.12;\n kid.userData.phase+=dt*(fast?13:moving?8:2);\n const bob=moving?Math.abs(Math.sin(kid.userData.phase))*(fast?.085:.045):Math.sin(tm*1.7)*.012;\n kid.position.y=kid.userData.baseY+bob+(air?.035:0);\n kid.rotation.z+=((moving?(r*.045+(fast?-.035:0)):0)-kid.rotation.z)*Math.min(1,dt*7);\n kid.rotation.x+=((air?-.09:moving?(fast?-.06:-.025):0)-kid.rotation.x)*Math.min(1,dt*7);");
  document.open();document.write(html);document.close();
 })().catch(e=>{document.getElementById('status').textContent='تعذر تحميل اللعبة: '+(e.message||e)});
 </script>
