@@ -12,6 +12,7 @@
 (async()=>{
  const source='https://raw.githubusercontent.com/youef/gamesplay/057046ca0b47572a2d08b633c614afc1e5a41ae4/yousef-adventure-game/%D8%AA%D8%B6%D8%A7%D8%B1%D9%8A%D8%B3%20%D9%85%D8%BA%D8%A7%D9%85%D8%B1%D8%A7%D8%AA%20%D9%8A%D9%88%D8%B3%D9%81.html';
  let html=await (await fetch(source,{cache:'no-store'})).text();
+ html=html.replace('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>','<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>');
  const replace=(a,b)=>{if(!html.includes(a))throw new Error('تعذر العثور على موضع دمج الشخصية');html=html.replace(a,b)};
  replace('<head>','<head><base href="https://youef.github.io/gamesplay/yousef-adventure-game/">');
  replace("const loadGLB=async s=>{const u=await gunz(s);return new Promise((res,rej)=>new THREE.GLTFLoader().parse(u.buffer,'',res,rej))};",
