@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><base href="https://youef.github.io/gamesplay/yousef-adventure-game/"><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+<head><base href="https://youef.github.io/gamesplay/yousef-adventure-game/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تضاريس مغامرات يوسف</title>
@@ -18,18 +18,32 @@
  replace("const loadGLB=async s=>{const u=await gunz(s);return new Promise((res,rej)=>new THREE.GLTFLoader().parse(u.buffer,'',res,rej))};",
  "const loadGLB=async s=>{const u=await gunz(s);return new Promise((res,rej)=>new THREE.GLTFLoader().parse(u.buffer,'',res,rej))};\nconst loadGLBURL=url=>new Promise((res,rej)=>new THREE.GLTFLoader().load(url,res,undefined,rej));
 const loadFBXFromZip=async url=>{
- const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('تعذر تحميل ملف الشخصية المضغوط');
+ const response=await fetch(url,{cache:'no-store'});
+ if(!response.ok)throw new Error('تعذر تحميل ملف الشخصية المضغوط ('+response.status+')');
  const zip=await response.arrayBuffer(),view=new DataView(zip),bytes=new Uint8Array(zip);
- const findEntry=name=>{for(let p=0;p<bytes.length-30;){if(view.getUint32(p,true)!==0x04034b50){p++;continue}
-  const method=view.getUint16(p+8,true),size=view.getUint32(p+18,true),nl=view.getUint16(p+26,true),el=view.getUint16(p+28,true);
-  const fileName=new TextDecoder().decode(bytes.slice(p+30,p+30+nl)),start=p+30+nl+el;
-  if(fileName===name){if(method!==0)throw new Error('صيغة ضغط الشخصية غير مدعومة');return bytes.slice(start,start+size)}p=start+size;
- }throw new Error('الملف غير موجود داخل ZIP: '+name)};
- const fbxBytes=findEntry('source/Low Poly Boy No Rig.fbx'),texBytes=findEntry('textures/internal_ground_ao_texture.jpeg');
- const fbxURL=URL.createObjectURL(new Blob([fbxBytes],{type:'application/octet-stream'})),texURL=URL.createObjectURL(new Blob([texBytes],{type:'image/jpeg'}));
- const manager=new THREE.LoadingManager();manager.setURLModifier(u=>u.toLowerCase().includes('internal_ground_ao_texture.jpeg')?texURL:u);
- try{return await new Promise((resolve,reject)=>new THREE.FBXLoader(manager).load(fbxURL,resolve,undefined,reject))}
- finally{URL.revokeObjectURL(fbxURL);setTimeout(()=>URL.revokeObjectURL(texURL),60000)}
+ const findEntry=name=>{
+  for(let p=0;p+30<=bytes.length;){
+   if(view.getUint32(p,true)!==0x04034b50){p++;continue}
+   const flags=view.getUint16(p+6,true),method=view.getUint16(p+8,true),size=view.getUint32(p+18,true),nl=view.getUint16(p+26,true),el=view.getUint16(p+28,true);
+   const fileName=new TextDecoder().decode(bytes.subarray(p+30,p+30+nl)),dataStart=p+30+nl+el;
+   if(flags&8)throw new Error('ملف ZIP يستخدم data descriptor غير مدعوم');
+   if(fileName===name){if(method!==0)throw new Error('ملف الشخصية داخل ZIP ليس بصيغة تخزين مباشرة');if(dataStart+size>bytes.length)throw new Error('ملف الشخصية داخل ZIP تالف');return bytes.slice(dataStart,dataStart+size)}
+   p=dataStart+size;
+  }
+  throw new Error('الملف غير موجود داخل ZIP: '+name);
+ };
+ const fbxBytes=findEntry('source/Low Poly Boy No Rig.fbx');
+ const texBytes=findEntry('textures/internal_ground_ao_texture.jpeg');
+ const texURL=URL.createObjectURL(new Blob([texBytes],{type:'image/jpeg'}));
+ const manager=new THREE.LoadingManager();
+ manager.setURLModifier(requested=>requested.toLowerCase().includes('internal_ground_ao_texture.jpeg')?texURL:requested);
+ try{
+  const fbxBuffer=fbxBytes.buffer.slice(fbxBytes.byteOffset,fbxBytes.byteOffset+fbxBytes.byteLength);
+  const model=new THREE.FBXLoader(manager).parse(fbxBuffer,'');
+  manager.onLoad=()=>URL.revokeObjectURL(texURL);
+  setTimeout(()=>URL.revokeObjectURL(texURL),120000);
+  return model;
+ }catch(error){URL.revokeObjectURL(texURL);throw error}
 };");
  replace("const [texI,maskI,gC,gT,gTw,gTr,gN,gBd,gEc,gD1,gPl,gMd]=await Promise.all([loadImg(TEX),loadImg(MASK),loadGLB(G_CHAR),loadGLB(G_TRUCK),loadGLB(G_TOWER),loadGLB(G_TREES),loadGLB(G_NISSAN),loadGLB(G_BED),loadGLB(G_ECO),loadGLB(G_DAY1),loadGLB(G_PAL),loadGLB(G_MED)]);",
  "const [texI,maskI,gC,gKid,gT,gTw,gTr,gN,gBd,gEc,gD1,gPl,gMd]=await Promise.all([loadImg(TEX),loadImg(MASK),loadGLB(G_CHAR),loadFBXFromZip('./character-boy-base-mesh-lowpoly-3d-model.zip'),loadGLB(G_TRUCK),loadGLB(G_TOWER),loadGLB(G_TREES),loadGLB(G_NISSAN),loadGLB(G_BED),loadGLB(G_ECO),loadGLB(G_DAY1),loadGLB(G_PAL),loadGLB(G_MED)]);");
